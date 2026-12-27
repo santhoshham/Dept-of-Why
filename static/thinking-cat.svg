@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Drawn for Dept of Why. -->
+  <rect width="132" height="132" fill="#1c1c1c"/>
+  <circle cx="98" cy="38" r="3" fill="#ff6b1a"/>
+  <circle cx="106" cy="29" r="4.5" fill="#ff6b1a"/>
+  <path d="M109 13a6 6 0 1 1 8 5.700c-1.500.6-2 1.500-2 3" transform="translate(0 -4)" fill="none" stroke="#ff6b1a" stroke-width="3.500"/>
+  <path d="M22 132c0-26 14-40 38-40s38 14 38 40z" fill="#ff8f3f"/>
+  <path d="M45 132c0-18 5-30 15-30s15 12 15 30z" fill="#f6f5f1"/>
+  <path d="M27 62 25 27l22 15zM93 62l2-35-22 15z" fill="#ff8f3f"/>
+  <path d="m31 46-1-11 9 6zM89 46l1-11-9 6z" fill="#0a0a0a"/>
+  <ellipse cx="60" cy="68" rx="37" ry="32" fill="#ff8f3f"/>
+  <path d="M60 37v12M50 39l2 9M70 39l-2 9M24 66l9 2M25 76l9-1M96 66l-9 2" fill="none" stroke="#cf4307" stroke-width="4"/>
+  <ellipse cx="60" cy="82" rx="17" ry="12" fill="#f6f5f1"/>
+  <ellipse cx="45" cy="65" rx="8" ry="9" fill="#f6f5f1"/>
+  <ellipse cx="75" cy="65" rx="8" ry="9" fill="#f6f5f1"/>
+  <circle cx="48" cy="61" r="4.500" fill="#0a0a0a"/>
+  <circle cx="78" cy="61" r="4.500" fill="#0a0a0a"/>
+  <path d="M36 52q8-5 16-1M68 48q9-4 16 3" fill="none" stroke="#0a0a0a" stroke-width="3"/>
+  <path d="M56 75h8l-4 5z" fill="#0a0a0a"/>
+  <path d="M60 80v3q-4 4-8 1M60 83q3 3 6 1" fill="none" stroke="#0a0a0a" stroke-width="2.200"/>
+  <path d="M40 79l-17-3M40 84l-16 3M80 79l17-3" fill="none" stroke="#f6f5f1" stroke-width="1.800"/>
+  <path d="M97 132c1-14-2-24-9-32" fill="none" stroke="#0a0a0a" stroke-width="22"/>
+  <path d="M97 132c1-14-2-24-9-32" fill="none" stroke="#ff8f3f" stroke-width="18"/>
+  <circle cx="82" cy="94" r="11.500" fill="#f6f5f1" stroke="#0a0a0a" stroke-width="2"/>
+  <path d="M76 87v5M82 85v5" stroke="#0a0a0a" stroke-width="2"/>
+</svg>
