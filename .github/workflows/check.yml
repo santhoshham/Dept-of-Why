@@ -1,0 +1,39 @@
+name: Check content
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Point out changes outside content/
+        # A question only ever needs a file in content/. Anything else in a pull
+        # request (code, templates, scripts, this workflow) changes how the site
+        # itself behaves, so it is listed in bold for the reviewer.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          other=$(git diff --name-only "$BASE"...HEAD | grep -vE '^content/[a-z0-9-]+/([a-z0-9-]+\.md|topic\.toml)$' || true)
+          if [ -n "$other" ]; then
+            echo "::warning title=Not only content::This pull request changes files outside content/. Review them as code:%0A$other"
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run the generator's tests
+        run: cargo test --locked
+      - name: Validate every question file
+        run: cargo run --locked -- check
+      - name: Make sure the site builds
+        run: cargo run --locked -- build
