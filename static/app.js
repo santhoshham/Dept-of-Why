@@ -487,7 +487,7 @@
     catBox.className = "cat-toast";
     catBox.setAttribute("role", "status");
     var face = document.createElement("img");
-    face.src = "/boss-cat.jpg";
+    face.src = "/boss-cat.svg";
     face.alt = "";
     var words = document.createElement("div");
     var line = document.createElement("p");
