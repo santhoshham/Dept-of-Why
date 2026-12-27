@@ -1,5 +1,7 @@
 # Dept of Why
 
+[![Check content](https://github.com/santhoshham/Dept-of-Why/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/santhoshham/Dept-of-Why/actions/workflows/check.yml)
+
 A free site of technical questions with detailed answers: languages, data structures, operating systems, networks, databases, system design and AI. Read the question, answer it yourself, then open the explanation. For students, people preparing for interviews, and anyone who wants to learn how things work.
 
 Everything is plain files. Each question is one Markdown file in `content/`, and a small Rust program turns them into a static website.
