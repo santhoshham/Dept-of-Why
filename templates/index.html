@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+    <p class="eyebrow">Free · Open to everyone · Built by learners</p>
+    <h1>How things work,<br><span class="grad">under the hood.</span></h1>
+    <p class="lead">Technical questions on languages, operating systems, networks, databases and more, each with a detailed answer. For students, people preparing for interviews, and anyone who wants to learn. Try the question yourself, then open the explanation.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#topics">Start practising</a>
+      <a class="btn btn-ghost" href="/contribute/">Add a question</a>
+    </div>
+    <dl class="stats">
+      <div><dt>{{ site.total_questions() }}</dt><dd>questions</dd></div>
+      <div><dt>{{ site.topics.len() }}</dt><dd>topics</dd></div>
+    </dl>
+    </div>
+
+    <aside class="try-card" id="try-card" hidden>
+      <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span id="try-label">question of the day</span></div>
+      <p class="try-meta" id="try-meta"></p>
+      <p class="try-title"><span id="try-title"></span><span class="caret"></span></p>
+      <div class="try-actions">
+        <a class="btn" id="try-go" href="#topics">Answer this one</a>
+        <button class="btn btn-ghost" id="try-shuffle" type="button">Shuffle</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap steps">
+  <div class="step"><span class="step-n">01</span><h3>Read the question</h3><p>The answer stays hidden until you ask for it.</p></div>
+  <div class="step"><span class="step-n">02</span><h3>Answer it yourself</h3><p>Say it out loud, as if you were explaining it to a friend.</p></div>
+  <div class="step"><span class="step-n">03</span><h3>Reveal and mark</h3><p>Compare with the write-up, then mark it done or to revise.</p></div>
+</section>
+
+<section class="wrap" id="topics">
+  <h2 class="section-title">Topics</h2>
+  <div class="topic-grid">
+    {% for t in site.topics %}
+    <a class="topic-card" href="/{{ t.slug }}/" data-topic="{{ t.slug }}" data-count="{{ t.questions.len() }}">
+      <span class="topic-dot"></span>
+      <h3>{{ t.name }}</h3>
+      <p>{{ t.description }}</p>
+      <div class="progress"><span class="progress-bar"></span></div>
+      <span class="progress-label">{{ t.questions.len() }} questions</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title">Start with these</h2>
+  <p class="section-sub">The questions that come up again and again, in exams and in interviews.</p>
+  <div class="q-list" id="start-list">
+    {% for q in important %}{% include "row.html" %}{% endfor %}
+  </div>
+  <button class="btn btn-ghost more-btn" id="start-more" type="button" hidden>Show all {{ important.len() }}</button>
+</section>
+
+<section class="wrap">
+  <div class="cta">
+    <div>
+      <h2>Know a good question that is missing?</h2>
+      <p>Send it in, with or without an answer. It goes live once it is reviewed.</p>
+    </div>
+    <a class="btn" href="/contribute/">Add a question</a>
+  </div>
+</section>
+{% endblock %}

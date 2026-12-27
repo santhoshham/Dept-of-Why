@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}About · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="topic-head">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="crumb" href="/">← Home</a>
+    <p class="eyebrow">Why this site exists</p>
+    <h1 class="about-title"><span>I kept asking why. <span class="grad">So I built this.</span></span></h1>
+    <dl class="stats">
+      <div><dt>{{ site.total_questions() }}</dt><dd>questions</dd></div>
+      <div><dt>{{ whys }}</dt><dd>of them ask "why"</dd></div>
+      <div><dt>{{ site.topics.len() }}</dt><dd>topics</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap about-grid">
+  <div class="prose about-story">
+    {% for paragraph in site.creator.story %}<p>{{ paragraph }}</p>{% endfor %}
+  </div>
+  <div class="founder" id="founder">
+    <button class="founder-photo" id="founder-mark" type="button" aria-label="Ask the cat for his opinion"><img src="/thinking-cat.jpg?v={{ site.version }}" width="132" height="132" alt="A tabby cat deep in thought, with one paw on his chin"></button>
+    <p class="founder-label">Founder · Head of the Department of Why</p>
+    <h2>{{ site.creator.name }}</h2>
+    <p class="founder-role">{{ site.creator.role }}</p>
+    <p class="founder-says" id="founder-says" role="status">"It works. But why?"</p>
+    <a class="btn btn-ghost" href="https://github.com/{{ site.creator.github }}">GitHub <span class="founder-handle">@{{ site.creator.github }}</span></a>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title">What gets on this site</h2>
+  <div class="steps steps-flush">
+    <div class="step"><span class="step-n">01</span><h3>No reason, no question</h3><p>Every question has to say why it exists. You can read the reason on its page.</p></div>
+    <div class="step"><span class="step-n">02</span><h3>Problem first</h3><p>An answer starts with what went wrong before, so the solution makes sense.</p></div>
+    <div class="step"><span class="step-n">03</span><h3>Nothing to memorise</h3><p>If you can only repeat an answer and not work it out again, it is not finished.</p></div>
+    <div class="step"><span class="step-n">04</span><h3>Free</h3><p>No sign-up, no adverts, no paywall. The whole site is built by a small Rust program.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="ai">
+  <div class="honest">
+    <h2>Written with help from AI. Corrected by you.</h2>
+    <p>Many of the questions and answers here were written with the help of AI. Some may still have mistakes. If you find a flaw or a wrong answer, you have my permission to fix it. You do not need to ask first.</p>
+    <p>Press <strong>Fix this answer</strong> at the bottom of any question. Your change goes through an automatic check, and then I review it before it goes live.</p>
+  </div>
+</section>
+
+<section class="wrap about-people">
+  <h2 class="section-title">People who added questions</h2>
+  <p class="people-row">{% for c in contributors %}<span class="skill">{{ c.0 }} · {{ c.1 }}</span>{% endfor %}<a class="skill skill-add" href="/contribute/">+ your name</a></p>
+  <p class="c-note">Psst. This page has a secret. It is one word, three letters long, and this site asks it all the time. Type it, or tap my very real photo three times.</p>
+  <div class="secret" id="secret" role="status" hidden>
+    <p><strong>You asked why. That is the whole idea.</strong> Here is one that might keep you up tonight:</p>
+    <a id="secret-link" href="/#topics">Pick a question →</a>
+  </div>
+</section>
+{% endblock %}

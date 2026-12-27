@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My progress · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="topic-head">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="crumb" href="/">← Home</a>
+    <p class="eyebrow">Saved in this browser · no account needed</p>
+    <h1>My progress</h1>
+    <p class="lead">What you have finished, what to revise, and your notes.</p>
+  </div>
+</section>
+
+<section class="wrap me-top">
+  <div class="tiles" id="me-tiles"></div>
+</section>
+
+<section class="wrap me-grid">
+  <div>
+    <h2 class="section-title section-title-small">To revise</h2>
+    <div class="q-list" id="me-revise"></div>
+  </div>
+  <div>
+    <h2 class="section-title section-title-small">Saved for later</h2>
+    <div class="q-list" id="me-saved"></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title section-title-small">My notes</h2>
+  <div class="note-list" id="me-notes"></div>
+</section>
+
+<section class="wrap">
+  <div class="cta backup">
+    <div>
+      <h2>Back up or move your progress</h2>
+      <p>There is no login. Everything on this page lives in this browser, so clearing your browser data removes it. Export a backup file to keep it safe, or to carry it to another device.</p>
+      <p class="c-error" id="me-message" role="status" hidden></p>
+    </div>
+    <div class="c-actions">
+      <button class="btn" type="button" id="me-export">Export backup</button>
+      <label class="btn btn-ghost" for="me-import">Import backup</label>
+      <input class="sr-only" id="me-import" type="file" accept="application/json,.json">
+      <button class="link-btn link-btn-inline" type="button" id="me-reset">Reset everything</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/me.js?v={{ site.version }}" defer></script>{% endblock %}

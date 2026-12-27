@@ -1,0 +1,559 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>e2e</title>
+<pre id="out"></pre>
+<iframe id="f" style="width:1280px;height:900px;border:0"></iframe>
+<script>
+const out = document.getElementById("out");
+const f = document.getElementById("f");
+let n = 0;
+function check(name, ok, extra) {
+  out.textContent += (ok ? "PASS " : "FAIL ") + name + (!ok && extra !== undefined ? " :: " + extra : "") + "\n";
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function load(url) {
+  return new Promise((resolve) => {
+    f.onload = () => setTimeout(() => resolve(f.contentDocument), 400);
+    f.src = url + "?t=" + ++n;
+  });
+}
+async function waitFor(fn, ms = 4000) {
+  const start = Date.now();
+  while (Date.now() - start < ms) {
+    try { const v = fn(); if (v) return v; } catch (e) {}
+    await sleep(50);
+  }
+  return null;
+}
+const saved = (k) => JSON.parse(localStorage.getItem(k));
+function type(el, value) { el.value = value; el.dispatchEvent(new Event("input", { bubbles: true })); }
+function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown", Object.assign({ key: k, bubbles: true }, opts || {}))); }
+
+(async () => {
+  try {
+    localStorage.clear();
+    const Q = "rust/string-vs-str";
+    const INDEX = await (await fetch("/questions.json")).json();
+    const TOTAL = INDEX.length;
+    const TOPICS = new Set(INDEX.map((q) => q.topic)).size;
+
+    // ---------- home ----------
+    let d = await load("/");
+    check("home: one card per topic", d.querySelectorAll(".topic-card").length === TOPICS, d.querySelectorAll(".topic-card").length);
+    check("home: try card shows question of the day", await waitFor(() => !d.getElementById("try-card").hidden && d.getElementById("try-title").textContent.length > 8));
+    check("home: label is question of the day", d.getElementById("try-label").textContent === "question of the day");
+    const firstHref = d.getElementById("try-go").getAttribute("href");
+    d.getElementById("try-shuffle").click();
+    check("home: shuffle changes the question", d.getElementById("try-go").getAttribute("href") !== firstHref && d.getElementById("try-label").textContent === "try one now");
+    check("home: nav progress shows 0 done", await waitFor(() => d.getElementById("nav-progress").textContent === "0 / " + TOTAL + " done"), d.getElementById("nav-progress").textContent);
+    check("home: dot canvas sized", d.getElementById("hero-dots").width > 100);
+    const startRows = () => [...d.querySelectorAll("#start-list .q-row")];
+    const shown = () => startRows().filter((r) => !r.hidden);
+    check("home: starter list shows six, from six different topics", shown().length === 6 && new Set(shown().map((r) => r.dataset.id.split("/")[0])).size === 6, shown().map((r) => r.dataset.id).join(" "));
+    d.getElementById("start-more").click();
+    check("home: show all reveals the rest", shown().length === startRows().length && startRows().length > 6 && d.getElementById("start-more").textContent === "Show fewer");
+    d.getElementById("start-more").click();
+    check("home: show fewer goes back to six", shown().length === 6 && /^Show all \d+$/.test(d.getElementById("start-more").textContent));
+    check("home: counters finish on the real numbers", await waitFor(() => [...d.querySelectorAll(".stats dt")].map((e) => e.textContent).join(",") === TOTAL + "," + TOPICS + ",0", 6000), [...d.querySelectorAll(".stats dt")].map((e) => e.textContent).join(","));
+    check("desktop: menu button hidden, links visible", getComputedStyle(d.getElementById("menu-toggle")).display === "none" && getComputedStyle(d.getElementById("nav-links")).display === "flex");
+    f.style.width = "390px";
+    await sleep(200);
+    const cs = (id) => f.contentWindow.getComputedStyle(d.getElementById(id)).display;
+    check("phone: links hidden behind a menu button", cs("menu-toggle") !== "none" && cs("nav-links") === "none");
+    check("phone: nothing wider than the screen", d.documentElement.scrollWidth <= 390, d.documentElement.scrollWidth);
+    d.getElementById("menu-toggle").click();
+    check("phone: menu opens", cs("nav-links") === "flex" && d.getElementById("menu-toggle").getAttribute("aria-expanded") === "true");
+    key(d, "Escape");
+    check("phone: escape closes the menu", cs("nav-links") === "none" && d.getElementById("menu-toggle").getAttribute("aria-expanded") === "false");
+    for (const url of ["/rust/", "/" + Q + "/", "/contribute/", "/interview/", "/me/", "/about/"]) {
+      const dd = await load(url);
+      const a = dd.querySelector(".answer"); if (a) a.open = true;
+      await sleep(200);
+      check("phone: " + url + " fits the screen width", dd.documentElement.scrollWidth <= 390, dd.documentElement.scrollWidth);
+    }
+    f.style.width = "1280px";
+    d = await load("/");
+
+    // CSP must stop injected script from running
+    const s = d.createElement("script"); s.textContent = "window.__pwned = 1"; d.body.appendChild(s);
+    check("csp: injected inline script blocked", f.contentWindow.__pwned !== 1);
+    const img = d.createElement("img"); img.setAttribute("onerror", "window.__pwned2 = 1"); img.src = "/nope.png"; d.body.appendChild(img);
+    const a = d.createElement("a"); a.href = "javascript:window.__pwned3 = 1"; d.body.appendChild(a); a.click();
+    await sleep(600);
+    check("csp: inline event handler blocked", f.contentWindow.__pwned2 !== 1);
+    check("csp: javascript: link blocked", f.contentWindow.__pwned3 !== 1);
+
+    // theme
+    d.getElementById("theme-toggle").click();
+    check("theme: toggles to light and saves", d.documentElement.dataset.theme === "light" && localStorage.getItem("devv:theme") === "light");
+    d = await load("/");
+    check("theme: light persists after reload", d.documentElement.dataset.theme === "light");
+    d.getElementById("theme-toggle").click();
+    check("theme: back to dark", d.documentElement.dataset.theme === "dark");
+
+    // ---------- question page ----------
+    d = await load("/" + Q + "/");
+    const answer = d.querySelector(".answer");
+    check("question: answer hidden at first", !answer.open);
+    check("question: code is coloured", d.querySelectorAll(".tok-keyword").length > 0 && d.querySelectorAll(".tok-string").length > 0);
+    check("question: copy buttons added", d.querySelectorAll(".code-copy").length === d.querySelectorAll(".prose pre").length && d.querySelectorAll(".code-copy").length > 0);
+    const rawPage = new DOMParser().parseFromString(await (await fetch("/" + Q + "/")).text(), "text/html");
+    const rawCode = [...rawPage.querySelectorAll(".prose pre")].map((p) => p.textContent);
+    const shownCode = [...d.querySelectorAll(".prose pre")].map((p) => p.textContent);
+    check("question: colouring leaves every code block's text unchanged", rawCode.length > 0 && rawCode.length === shownCode.length && rawCode.every((t, i) => t === shownCode[i]));
+    key(d, " ");
+    check("question: space reveals the answer", answer.open);
+    d.querySelector(".mark-done").click();
+    check("question: got it is saved", saved("devv:progress")[Q] === "done");
+    check("question: next question link appears", await waitFor(() => !d.getElementById("next-random").hidden));
+    d.querySelector(".mark-revise").click();
+    check("question: switches to revise", saved("devv:progress")[Q] === "revise");
+    d.querySelector(".mark-revise").click();
+    check("question: clicking again clears the mark", !(Q in saved("devv:progress")));
+    key(d, "g");
+    check("question: G key marks done", saved("devv:progress")[Q] === "done");
+    check("question: streak day recorded", saved("devv:days").length === 1);
+    d.getElementById("save-btn").click();
+    check("question: save for later", saved("devv:saved").includes(Q) && d.getElementById("save-btn").textContent === "Saved");
+    type(d.getElementById("notes-text"), "remember <script>alert(1)<\/script> & this");
+    check("question: note shows typing", d.getElementById("notes-state").textContent === "typing");
+    await sleep(700);
+    check("question: note saved after pause", saved("devv:notes")[Q] === "remember <script>alert(1)<\/script> & this" && d.getElementById("notes-state").textContent === "saved");
+
+    // typing in the notes box must not trigger shortcuts
+    const before = saved("devv:progress")[Q];
+    d.getElementById("notes-text").dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true }));
+    d.getElementById("notes-text").dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+    check("question: shortcuts ignored while typing", saved("devv:progress")[Q] === before && d.getElementById("palette").hidden);
+
+    // search
+    key(d, "/");
+    check("search: slash opens it", !d.getElementById("palette").hidden);
+    type(d.getElementById("palette-input"), "deadlock");
+    check("search: finds the deadlock question", await waitFor(() => d.querySelectorAll(".palette-item").length === 1 && /deadlock/i.test(d.querySelector(".palette-item").textContent)));
+    type(d.getElementById("palette-input"), "<img src=x onerror=alert(1)>");
+    check("search: odd input gives the empty message", await waitFor(() => d.querySelector(".palette-none")) && !d.querySelector("#palette img"));
+    type(d.getElementById("palette-input"), "tcp");
+    await waitFor(() => d.querySelectorAll(".palette-item").length >= 2);
+    d.getElementById("palette-input").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    check("search: arrow moves selection", d.querySelectorAll(".palette-item")[1].classList.contains("is-active"));
+    key(d, "Escape");
+    check("search: escape closes it", d.getElementById("palette").hidden);
+
+    d = await load("/" + Q + "/");
+    check("persist: note restored and open", d.getElementById("notes-text").value.startsWith("remember") && d.getElementById("notes").open);
+    check("persist: mark restored", d.querySelector(".mark-done").classList.contains("is-active"));
+    check("persist: saved restored", d.getElementById("save-btn").classList.contains("is-active"));
+    check("persist: nav shows 1 done", await waitFor(() => d.getElementById("nav-progress").textContent === "1 / " + TOTAL + " done"), d.getElementById("nav-progress").textContent);
+
+    // ---------- two tabs open at once ----------
+    // This page (the "other tab") writes straight to storage while the iframe still holds its older copy.
+    const OTHER = "os/race-condition";
+    localStorage.setItem("devv:notes", JSON.stringify(Object.assign(saved("devv:notes"), { [OTHER]: "written in another tab" })));
+    localStorage.setItem("devv:progress", JSON.stringify(Object.assign(saved("devv:progress"), { [OTHER]: "revise" })));
+    localStorage.setItem("devv:saved", JSON.stringify(saved("devv:saved").concat([OTHER])));
+    f.contentWindow.dispatchEvent(new Event("pagehide"));
+    check("two tabs: leaving a page does not erase a note written elsewhere", saved("devv:notes")[OTHER] === "written in another tab" && saved("devv:notes")[Q].startsWith("remember"));
+    d.querySelector(".mark-revise").click();
+    check("two tabs: marking here keeps a mark made elsewhere", saved("devv:progress")[OTHER] === "revise" && saved("devv:progress")[Q] === "revise");
+    d.getElementById("save-btn").click();
+    check("two tabs: saving here keeps a save made elsewhere", saved("devv:saved").includes(OTHER) && !saved("devv:saved").includes(Q));
+    type(d.getElementById("notes-text"), "edited here");
+    await sleep(700);
+    check("two tabs: editing a note here keeps the other note", saved("devv:notes")[OTHER] === "written in another tab" && saved("devv:notes")[Q] === "edited here");
+    localStorage.setItem("devv:notes", JSON.stringify(Object.assign(saved("devv:notes"), { [Q]: "changed in the other tab" })));
+    check("two tabs: a note changed elsewhere appears here", await waitFor(() => d.getElementById("notes-text").value === "changed in the other tab"));
+    // put things back the way the later checks expect
+    d.querySelector(".mark-done").click();
+    d.getElementById("save-btn").click();
+    type(d.getElementById("notes-text"), "remember <script>alert(1)<\/script> & this");
+    await sleep(700);
+    localStorage.setItem("devv:notes", JSON.stringify({ [Q]: saved("devv:notes")[Q] }));
+    localStorage.setItem("devv:progress", JSON.stringify({ [Q]: "done" }));
+    localStorage.setItem("devv:saved", JSON.stringify([Q]));
+    d = await load("/" + Q + "/");
+
+    // ---------- topic page ----------
+    d = await load("/rust/");
+    const rows = () => [...d.querySelectorAll(".q-row")].filter((r) => !r.hidden).length;
+    const total = rows();
+    const RUST = INDEX.filter((q) => q.id.startsWith("rust/"));
+    check("topic: every rust question is listed", total === RUST.length && total >= 8, total);
+    check("topic: done row is painted", d.querySelector('.q-row[data-id="' + Q + '"]').classList.contains("is-done"));
+    check("topic: progress label", d.querySelector(".progress-label").textContent === "1 of " + RUST.length + " done", d.querySelector(".progress-label").textContent);
+    d.querySelector('.chip[data-filter="hard"]').click();
+    check("topic: hard filter narrows the list", rows() === RUST.filter((q) => q.difficulty === "Hard").length && rows() < total, rows());
+    d.querySelector('.chip[data-filter="todo"]').click();
+    check("topic: not-done filter hides the done one", rows() === total - 1, rows());
+    d.querySelector('.chip[data-filter="revise"]').click();
+    check("topic: revise filter empty state", rows() === 0 && !d.getElementById("q-empty").hidden);
+    d.querySelector('.chip[data-filter="all"]').click();
+    type(d.getElementById("q-search"), "lifetimes");
+    check("topic: search finds one", rows() === 1, rows());
+    type(d.getElementById("q-search"), "");
+    check("topic: clearing search restores all", rows() === total && d.getElementById("q-empty").hidden);
+
+    // ---------- contribute ----------
+    d = await load("/contribute/");
+    let w = f.contentWindow;
+    let opened = null;
+    w.open = (u) => { opened = u; return null; };
+    const cform = d.getElementById("c-form");
+    cform.requestSubmit();
+    check("contribute: empty form is refused", !d.getElementById("c-error").hidden && opened === null);
+    check("contribute: ready starts at 1 of 5", d.getElementById("ready-count").textContent === "1 / 5", d.getElementById("ready-count").textContent);
+    d.querySelector('input[name="topic"][value="__new"]').click();
+    check("contribute: new topic fields appear", !d.getElementById("c-new-topic").hidden);
+    type(d.getElementById("c-topic-name"), "Rust");
+    cform.requestSubmit();
+    check("contribute: existing topic name refused", /already exists/.test(d.getElementById("c-error").textContent), d.getElementById("c-error").textContent);
+    type(d.getElementById("c-topic-name"), 'Kubernetes "K8s"');
+    type(d.getElementById("c-topic-desc"), "Pods and services.");
+    type(d.getElementById("c-title"), 'What is a "pod"?');
+    type(d.getElementById("c-tags"), "Pods, Core Concepts, ,");
+    type(d.getElementById("c-question"), "Explain <script>alert(1)<\/script> pods <!-- answer --> please");
+    type(d.getElementById("c-answer"), "A **pod** is the unit.\n\n## Inside\n\n- one item\n- `two`\n\n```\n<img src=x onerror=\"window.__p=1\">\n```\n\n<img src=x onerror=\"window.__p=1\">\n\n1. first\n2. second");
+    type(d.getElementById("c-author"), "tester");
+    check("contribute: ready reaches 5 of 5", d.getElementById("ready-count").textContent === "5 / 5" && d.getElementById("ready").classList.contains("is-ready"));
+    const file = d.getElementById("c-preview").textContent;
+    check("contribute: quotes escaped in header", file.includes('title = "What is a \\"pod\\"?"') && file.includes('topic_name = "Kubernetes \\"K8s\\""'), file.slice(0, 200));
+    check("contribute: tags cleaned", file.includes('tags = ["pods", "core-concepts"]'));
+    check("contribute: answer marker appears exactly once", (file.match(/<!-- answer -->/g) || []).length === 1);
+    check("contribute: file path", d.getElementById("c-path").textContent === "content/kubernetes-k8s/what-is-a-pod.md", d.getElementById("c-path").textContent);
+    check("contribute: preview renders markdown", !!(d.querySelector("#p-answer h3") && d.querySelector("#p-answer strong") && d.querySelectorAll("#p-answer ul li").length === 2 && d.querySelectorAll("#p-answer ol li").length === 2 && d.querySelector("#p-answer pre code") && d.querySelector("#p-answer li code")));
+    await sleep(300);
+    check("contribute: preview cannot run markup", !d.querySelector("#c-look img") && !d.querySelector("#c-look script") && w.__p !== 1);
+    check("contribute: word count", /^\d+ words$/.test(d.getElementById("c-count").textContent));
+    d.querySelector('[data-md="bold"]').click();
+    check("contribute: toolbar inserts bold", d.getElementById("c-answer").value.includes("**bold text**"));
+    const file2 = d.getElementById("c-preview").textContent;
+    cform.requestSubmit();
+    check("contribute: opens the GitHub new-file page", !!opened && opened.includes("/new/main?filename=content%2Fkubernetes-k8s%2Fwhat-is-a-pod.md") && opened.includes("&value="), opened);
+    check("contribute: link carries the exact file", !!opened && decodeURIComponent(opened.split("&value=")[1]) === file2);
+    out.textContent += "FILE " + btoa(unescape(encodeURIComponent(file2))) + "\n";
+    d.querySelector('.tab[data-tab="file"]').click();
+    check("contribute: file tab", d.getElementById("c-look").hidden && !d.getElementById("c-file").hidden);
+    d.querySelector('.mode-btn[data-mode="git"]').click();
+    check("contribute: git tab", d.getElementById("mode-form").hidden && !d.getElementById("mode-git").hidden && getComputedStyle(d.getElementById("mode-git")).opacity === "1");
+    d.querySelector('.mode-btn[data-mode="form"]').click();
+    opened = null;
+    type(d.getElementById("c-answer"), "long ".repeat(2500));
+    cform.requestSubmit();
+    check("contribute: long answer falls back to copy", await waitFor(() => opened && !opened.includes("value=") && /long/.test(d.getElementById("c-error").textContent)), opened);
+
+    d = await load("/contribute/");
+    check("contribute: draft restored", d.getElementById("c-title").value === 'What is a "pod"?' && d.querySelector('input[name="topic"]:checked').value === "__new" && !d.getElementById("c-new-topic").hidden);
+    f.contentWindow.confirm = () => true;
+    d.getElementById("c-clear").click();
+    check("contribute: clear empties form and draft", d.getElementById("c-title").value === "" && localStorage.getItem("devv:draft") === null && d.getElementById("ready-count").textContent === "1 / 5");
+
+    // ---------- mock interview ----------
+    d = await load("/interview/");
+    w = f.contentWindow;
+    w.confirm = () => true;
+    const iform = d.getElementById("iv-form");
+    check("interview: pool counts all questions", await waitFor(() => d.getElementById("iv-available").textContent.startsWith(TOTAL + " questions")), d.getElementById("iv-available").textContent);
+    // First pass: questions WITHOUT key points (as a new contribution may be), graded by hand.
+    const realFetch = w.fetch.bind(w);
+    w.fetch = (url, options) =>
+      realFetch(url, options).then((response) =>
+        String(url).endsWith("q.json") ? response.json().then((data) => { delete data.points; return new Response(JSON.stringify(data)); }) : response
+      );
+    d.getElementById("iv-none").click();
+    check("interview: clear empties the pool", /^0 questions/.test(d.getElementById("iv-available").textContent));
+    iform.requestSubmit();
+    check("interview: refuses to start with no topic", !d.getElementById("iv-error").hidden && d.getElementById("iv-run").hidden);
+    d.getElementById("iv-all").click();
+    iform.requestSubmit();
+    check("interview: round starts", await waitFor(() => !d.getElementById("iv-run").hidden && d.getElementById("iv-title").textContent.length > 5));
+    check("interview: five questions in a quick screen", d.getElementById("iv-count").textContent === "Question 1 of 5", d.getElementById("iv-count").textContent);
+    check("interview: clock starts near 2:00", /^(2:00|1:5\d)$/.test(d.getElementById("iv-clock").textContent), d.getElementById("iv-clock").textContent);
+    check("interview: setup and header hidden", d.getElementById("iv-setup").hidden && d.getElementById("iv-head").hidden);
+    const allQ = await (await fetch("/questions.json")).json();
+    const cur = allQ.find((q) => q.title === d.getElementById("iv-title").textContent);
+    const curData = await (await fetch("/" + cur.id + "/q.json")).json();
+    const ansText = new DOMParser().parseFromString(curData.answer, "text/html").body.textContent.replace(/\s+/g, " ");
+    const slice = ansText.slice(Math.floor(ansText.length / 2), Math.floor(ansText.length / 2) + 60);
+    check("interview: the model answer is nowhere on the page during the round", slice.length === 60 && !d.body.textContent.replace(/\s+/g, " ").includes(slice) && d.getElementById("db-list").children.length === 0);
+    check("interview: first question is not hard", !/Hard/.test(d.getElementById("iv-meta").textContent), d.getElementById("iv-meta").textContent);
+    const titles = [d.getElementById("iv-title").textContent];
+    type(d.getElementById("iv-text"), "my <b>answer</b> one");
+    d.getElementById("iv-submit").click();
+    d.getElementById("iv-submit").click();
+    check("interview: a press right after a question appears is ignored", d.getElementById("iv-count").textContent === "Question 1 of 5");
+    await sleep(800);
+    d.getElementById("iv-submit").click();
+    d.getElementById("iv-submit").click(); // a double-click must not skip question 2
+    d.getElementById("iv-skip").click();
+    check("interview: moves to question 2", d.getElementById("iv-count").textContent === "Question 2 of 5" && d.getElementById("iv-text").value === "");
+    titles.push(d.getElementById("iv-title").textContent);
+    await sleep(800);
+    d.getElementById("iv-skip").click();
+    titles.push(d.getElementById("iv-title").textContent);
+    await sleep(800);
+    d.getElementById("iv-submit").click(); // empty submit counts as a skip
+    titles.push(d.getElementById("iv-title").textContent);
+    check("interview: now on question 4", d.getElementById("iv-count").textContent === "Question 4 of 5");
+    type(d.getElementById("iv-text"), "half an answer");
+    const realNow = w.Date.now.bind(w.Date);
+    w.Date.now = () => realNow() + 10 * 60 * 1000; // jump the clock past the deadline
+    check("interview: time running out moves on by itself", await waitFor(() => d.getElementById("iv-count").textContent === "Question 5 of 5"));
+    titles.push(d.getElementById("iv-title").textContent);
+    check("interview: five different questions", new Set(titles).size === 5, titles.join(" | "));
+    type(d.getElementById("iv-text"), "final answer");
+    await sleep(800);
+    d.getElementById("iv-text").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, repeat: true, bubbles: true }));
+    check("interview: a held key does not submit", d.getElementById("iv-debrief").hidden);
+    d.getElementById("iv-text").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true }));
+    check("interview: debrief opens after the last question", await waitFor(() => !d.getElementById("iv-debrief").hidden));
+    const cards = [...d.querySelectorAll(".db-card")];
+    check("debrief: five cards", cards.length === 5);
+    check("debrief: typed answer shown as plain text", cards[0].querySelector(".db-yours p").textContent === "my <b>answer</b> one" && !cards[0].querySelector(".db-yours b"));
+    const metas = cards.map((c) => c.querySelector(".db-meta").textContent);
+    check("debrief: outcomes recorded", /answered in/.test(metas[0]) && /skipped$/.test(metas[1]) && /skipped$/.test(metas[2]) && /ran out of time$/.test(metas[3]) && /answered in/.test(metas[4]), metas.join(" | "));
+    check("debrief: result locked until graded", d.getElementById("db-done").disabled);
+    check("debrief: grading locked until the model answer is opened", [...d.querySelectorAll(".grade-btn")].every((b) => b.disabled));
+    check("debrief: skipped questions are already counted as missed, with nothing to grade", cards[1].querySelectorAll(".grade-btn").length === 0 && cards[2].querySelectorAll(".grade-btn").length === 0 && d.getElementById("db-count").textContent === "Graded 2 of 5");
+    const grades = [0, null, null, 1, 0]; // strong, (skipped), (skipped), partial, strong
+    for (let i = 0; i < cards.length; i++) {
+      cards[i].querySelector("details").open = true;
+      if (grades[i] === null) continue;
+      await waitFor(() => !cards[i].querySelector(".grade-btn").disabled);
+      cards[i].querySelectorAll(".grade-btn")[grades[i]].click();
+    }
+    check("debrief: model answers have content", cards.every((c) => c.querySelector(".db-model .prose").textContent.length > 200));
+    check("debrief: count and unlock", d.getElementById("db-count").textContent === "Graded 5 of 5" && !d.getElementById("db-done").disabled);
+    cards[0].querySelectorAll(".grade-btn")[2].click();
+    cards[0].querySelectorAll(".grade-btn")[0].click();
+    check("debrief: changing a grade keeps one active", cards[0].querySelectorAll(".grade-btn.is-active").length === 1);
+    d.getElementById("db-done").click();
+    check("result: shown", !d.getElementById("iv-result").hidden && d.getElementById("iv-debrief").hidden);
+    check("result: score is 50%", d.querySelector(".score-n").textContent === "50%", d.querySelector(".score-n").textContent);
+    const tiles = [...d.querySelectorAll("#iv-result .tile strong")].map((t) => t.textContent);
+    check("result: tiles 2 strong, 1 partial, 2 missed", tiles[0] === "2" && tiles[1] === "1" && tiles[2] === "2", tiles.join(","));
+    const hist = saved("devv:history");
+    check("result: history saved", hist.length === 1 && hist[0].strong === 2 && hist[0].partial === 1 && hist[0].missed === 2 && hist[0].items.length === 5 && hist[0].round === "Quick screen");
+    check("result: times are sane", hist[0].items.every((it) => it.seconds >= 0 && it.seconds <= 120), JSON.stringify(hist[0].items.map((it) => it.seconds)));
+    check("result: three to revise", d.querySelectorAll("#iv-result .q-row").length === 3);
+    const doneNow = Object.values(saved("devv:progress")).filter((v) => v === "done").length;
+    check("result: top bar count updates without a reload", await waitFor(() => d.getElementById("nav-progress").textContent.includes(doneNow + " / " + TOTAL + " done")), d.getElementById("nav-progress").textContent + " vs " + doneNow);
+    const prog = saved("devv:progress");
+    check("result: progress updated from grades", hist[0].items.every((it) => prog[it.id] === (it.grade === "strong" ? "done" : "revise")));
+    [...d.querySelectorAll("#iv-result button")].find((b) => /Retry/.test(b.textContent)).click();
+    check("retry: starts a round of the three missed", await waitFor(() => !d.getElementById("iv-run").hidden && d.getElementById("iv-count").textContent === "Question 1 of 3"), d.getElementById("iv-count").textContent);
+    type(d.getElementById("iv-text"), "typed before ending early");
+    d.getElementById("iv-end").click();
+    check("retry: ending early keeps what was typed", d.querySelector(".db-yours p").textContent === "typed before ending early");
+    check("retry: ending early goes to debrief with three cards", !d.getElementById("iv-debrief").hidden && d.querySelectorAll(".db-card").length === 3);
+    check("retry: unanswered ones read as skipped", [...d.querySelectorAll(".db-meta")].slice(1).every((m) => /skipped$/.test(m.textContent)));
+
+    d = await load("/interview/");
+    check("interview: last round listed on setup", !d.getElementById("iv-history-box").hidden && /50%/.test(d.getElementById("iv-history").textContent));
+    d.querySelector('input[name="round"][value="deep"]').click();
+    d.getElementById("iv-form").requestSubmit();
+    check("interview: deep dive needs exactly one topic", /one topic/.test(d.getElementById("iv-error").textContent) && d.getElementById("iv-run").hidden);
+    d.querySelector('input[name="round"][value="technical"]').click();
+    d.querySelector('input[name="mode"][value="speak"]').click();
+    d.getElementById("iv-form").requestSubmit();
+    check("interview: technical round has eight, speak mode hides the box", await waitFor(() => d.getElementById("iv-count").textContent === "Question 1 of 8") && d.getElementById("iv-text").hidden && !d.getElementById("iv-speak").hidden && d.getElementById("iv-submit").textContent === "Done");
+    check("interview: technical clock starts near 3:00", /^(3:00|2:5\d)$/.test(d.getElementById("iv-clock").textContent));
+
+    // ---------- answers checked against key points ----------
+    {
+      const RC = "os/race-condition";
+      const rc = await (await fetch("/" + RC + "/q.json")).json();
+      check("points: every question has 3 to 6 key points", (await Promise.all(INDEX.map((q) => fetch("/" + q.id + "/q.json").then((r) => r.json())))).every((q) => Array.isArray(q.points) && q.points.length >= 3 && q.points.length <= 6));
+      const historyBefore = localStorage.getItem("devv:history");
+      const before = JSON.parse(localStorage.getItem("devv:progress") || "{}");
+      delete before[RC];
+      localStorage.setItem("devv:progress", JSON.stringify(before));
+      d = await load("/" + RC + "/");
+      check("try: box shown, answer closed, key points not in the page", !!d.getElementById("try") && !d.querySelector(".answer").open && !d.body.textContent.includes(rc.points[1].say));
+      d.getElementById("try-check").click();
+      check("try: empty answer is refused", /Type an answer first/.test(d.getElementById("try-verdict").textContent) && !d.querySelector(".answer").open);
+      type(d.getElementById("try-text"), "the clock <img src=x onerror=alert(1)> is wrong");
+      d.getElementById("try-check").click();
+      check("try: a wrong answer covers nothing", await waitFor(() => /covered 0 of 5/.test(d.getElementById("try-verdict").textContent)), d.getElementById("try-verdict").textContent);
+      check("try: a wrong answer goes to revise and opens the answer", saved("devv:progress")[RC] === "revise" && d.querySelector(".answer").open && d.querySelectorAll(".verdict-list .is-missing").length === 5 && !d.querySelector("#try img"));
+      type(d.getElementById("try-text"), "Its a RACE-CONDITION!! both threads read the same value so one update gets lost. Put a mutex around it or use an atomic integer, because count++ reads then writes.");
+      d.getElementById("try-check").click();
+      check("try: a good answer in other words covers all five", await waitFor(() => /covered 5 of 5/.test(d.getElementById("try-verdict").textContent)), d.getElementById("try-verdict").textContent);
+      check("try: a good answer is marked done", saved("devv:progress")[RC] === "done" && d.querySelectorAll(".verdict-list .is-covered").length === 5);
+
+      // Mock interview, typed, with key points: the site grades.
+      d = await load("/interview/");
+      w = f.contentWindow;
+      w.confirm = () => true;
+      [...d.querySelectorAll('input[name="round"]')].find((r) => r.value === "rapid").click();
+      d.getElementById("iv-form").requestSubmit();
+      check("rapid fire: eight questions", await waitFor(() => d.getElementById("iv-count").textContent === "Question 1 of 8"), d.getElementById("iv-count").textContent);
+      check("rapid fire: clock starts near 0:45", /^0:4\d$/.test(d.getElementById("iv-clock").textContent), d.getElementById("iv-clock").textContent);
+      // Question 1: answer with the model answer's own text, so every point is covered.
+      const first = INDEX.find((q) => q.title === d.getElementById("iv-title").textContent);
+      const firstData = await (await fetch("/" + first.id + "/q.json")).json();
+      type(d.getElementById("iv-text"), new DOMParser().parseFromString(firstData.answer, "text/html").body.textContent);
+      await sleep(800);
+      d.getElementById("iv-submit").click();
+      await waitFor(() => d.getElementById("iv-count").textContent === "Question 2 of 8");
+      type(d.getElementById("iv-text"), "zzz qqq");
+      await sleep(800);
+      d.getElementById("iv-submit").click();
+      await waitFor(() => d.getElementById("iv-count").textContent === "Question 3 of 8");
+      d.getElementById("iv-end").click();
+      check("points debrief: opens with eight cards", await waitFor(() => !d.getElementById("iv-debrief").hidden) && d.querySelectorAll(".db-card").length === 8);
+      const pc = [...d.querySelectorAll(".db-card")];
+      check("points debrief: no self-grading buttons anywhere", d.querySelectorAll(".grade-btn").length === 0);
+      check("points debrief: graded at once, result unlocked", d.getElementById("db-count").textContent === "Graded 8 of 8" && !d.getElementById("db-done").disabled, d.getElementById("db-count").textContent);
+      const n1 = firstData.points.length;
+      check("points debrief: full answer covers every point", pc[0].querySelectorAll('.point-btn[aria-pressed="true"]').length === n1 && /strong$/.test(pc[0].querySelector(".db-points .pill").textContent), pc[0].querySelector(".db-points .pill").textContent);
+      check("points debrief: nonsense covers none", pc[1].querySelectorAll('.point-btn[aria-pressed="true"]').length === 0 && /^0 of \d · missed$/.test(pc[1].querySelector(".db-points .pill").textContent), pc[1].querySelector(".db-points .pill").textContent);
+      check("points debrief: skipped questions show the points, locked", pc[2].querySelectorAll(".point-btn").length >= 3 && [...pc[2].querySelectorAll(".point-btn")].every((b) => b.disabled) && /missed$/.test(pc[2].querySelector(".db-points .pill").textContent));
+      const taps = [...pc[1].querySelectorAll(".point-btn")];
+      taps.forEach((b) => b.click());
+      check("points debrief: tapping points corrects the grade", /strong$/.test(pc[1].querySelector(".db-points .pill").textContent));
+      taps.forEach((b) => b.click());
+      taps[0].click();
+      check("points debrief: untapping lowers it again", new RegExp("^1 of " + taps.length + " · ").test(pc[1].querySelector(".db-points .pill").textContent), pc[1].querySelector(".db-points .pill").textContent);
+      d.getElementById("db-done").click();
+      const expected = Math.round(((1 + 1 / taps.length) / 8) * 100);
+      check("points result: score counts the share of points covered", d.querySelector(".score-n").textContent === expected + "%", d.querySelector(".score-n").textContent + " vs " + expected);
+      check("points result: missed points listed under each question to revise", d.querySelectorAll("#iv-result .miss").length === 7 && d.querySelectorAll("#iv-result .miss li").length > 14, d.querySelectorAll("#iv-result .miss").length);
+      const h = saved("devv:history").at(-1);
+      check("points result: history saved for the rapid round", h.round === "Rapid fire" && h.items.length === 8 && h.strong === 1);
+
+      // Spoken mode with key points: tick what you said after reading the answer.
+      d = await load("/interview/");
+      w = f.contentWindow;
+      w.confirm = () => true;
+      d.querySelector('input[name="mode"][value="speak"]').click();
+      d.getElementById("iv-form").requestSubmit();
+      await waitFor(() => d.getElementById("iv-count").textContent === "Question 1 of 5");
+      await sleep(800);
+      d.getElementById("iv-submit").click();
+      await waitFor(() => d.getElementById("iv-count").textContent === "Question 2 of 5");
+      d.getElementById("iv-end").click();
+      await waitFor(() => !d.getElementById("iv-debrief").hidden);
+      const sc = d.querySelector(".db-card");
+      // Two were answered out loud (the first, and the one on screen when the round was ended); three were never reached.
+      check("spoken debrief: points locked until the model answer is opened", [...sc.querySelectorAll(".point-btn")].every((b) => b.disabled) && d.getElementById("db-done").disabled && d.getElementById("db-count").textContent === "Graded 3 of 5", d.getElementById("db-count").textContent);
+      sc.querySelector("details").open = true;
+      check("spoken debrief: opening the answer unlocks the ticks", await waitFor(() => [...sc.querySelectorAll(".point-btn")].every((b) => !b.disabled)) && d.getElementById("db-done").disabled);
+      d.querySelectorAll(".db-card")[1].querySelector("details").open = true;
+      check("spoken debrief: result unlocks once every spoken answer is checked", await waitFor(() => !d.getElementById("db-done").disabled) && d.getElementById("db-count").textContent === "Graded 5 of 5");
+      sc.querySelectorAll(".point-btn").forEach((b) => b.click());
+      check("spoken debrief: ticking every point is strong", /strong$/.test(sc.querySelector(".db-points .pill").textContent));
+      if (historyBefore === null) localStorage.removeItem("devv:history"); else localStorage.setItem("devv:history", historyBefore);
+      localStorage.setItem("devv:progress", JSON.stringify(before));
+    }
+
+    // ---------- tags, descriptions, icon ----------
+    {
+      d = await load("/os/race-condition/");
+      const tagLink = d.querySelector(".q-meta a.tag-link, a.tag-link");
+      check("tags: question tags are links", !!tagLink && /^\/tag\/[a-z0-9-]+\/$/.test(tagLink.getAttribute("href")), tagLink && tagLink.getAttribute("href"));
+      const desc = d.querySelector('meta[name="description"]').content;
+      check("meta: question page has its own description and share title", /Two threads each call count\+\+/.test(desc) && d.querySelector('meta[property="og:title"]').content === "What is a race condition, and how do you prevent one?", desc);
+      check("meta: tab icon is set and loads", !!d.querySelector('link[rel="icon"][href="/favicon.svg"]') && (await fetch("/favicon.svg")).ok);
+      const tag = tagLink.textContent.replace("#", "").trim();
+      const want = INDEX.filter((q) => q.tags.includes(tag)).length;
+      d = await load(tagLink.getAttribute("href"));
+      check("tags: tag page lists every question with that tag", want > 0 && d.querySelectorAll(".q-row").length === want, d.querySelectorAll(".q-row").length + " vs " + want);
+      check("tags: tag page links to other tags", d.querySelectorAll(".tag-cloud a").length > 5);
+      const everyTag = [...new Set(INDEX.flatMap((q) => q.tags))];
+      const statuses = await Promise.all(everyTag.map((t) => fetch("/tag/" + t + "/").then((r) => r.ok)));
+      check("tags: every tag in use has a page", everyTag.length > 20 && statuses.every(Boolean), everyTag.filter((t, i) => !statuses[i]).join(","));
+      d = await load("/");
+      key(d, "/");
+      type(d.getElementById("palette-input"), "#synchronization");
+      check("search: finds questions by tag", await waitFor(() => [...d.querySelectorAll(".palette-item")].some((a) => /race condition/i.test(a.textContent))));
+      key(d, "Escape");
+      d = await load("/contribute/");
+      type(d.getElementById("c-answer"), "Intro\n\n| Step | Value |\n|---|---|\n| 1 | `a` <b>x</b> |\n");
+      check("contribute: preview draws tables safely", await waitFor(() => d.querySelectorAll("#c-look table td").length === 2) && !d.querySelector("#c-look table b") && !!d.querySelector("#c-look table code"));
+      d.querySelector('input[name="topic"][value="__new"]').click();
+      type(d.getElementById("c-topic-name"), "Tag");
+      type(d.getElementById("c-title"), "A new question?");
+      d.getElementById("c-form").requestSubmit();
+      check("contribute: a topic name the site uses itself is refused", /its own pages/.test(d.getElementById("c-error").textContent), d.getElementById("c-error").textContent);
+    }
+
+    // ---------- my progress ----------
+    d = await load("/me/");
+    await waitFor(() => d.querySelectorAll("#me-tiles .tile").length === 5);
+    const me = [...d.querySelectorAll("#me-tiles .tile strong")].map((t) => t.textContent);
+    check("me: five tiles", me.length === 5, me.join(","));
+    check("me: streak is 1 and one interview", me[2] === "1" && me[4] === "1", me.join(","));
+    check("me: revise list has rows", d.querySelectorAll("#me-revise .q-row").length === 3, d.querySelectorAll("#me-revise .q-row").length);
+    check("me: saved list has the saved question", d.querySelectorAll("#me-saved .q-row").length === 1 && /String and &str/.test(d.getElementById("me-saved").textContent));
+    check("me: note shown as text, not markup", d.querySelector(".note-card p").textContent.includes("<script>") && !d.querySelector(".note-card script"));
+    check("me: interview row", d.querySelectorAll("#me-history .q-row").length === 1 && /50%/.test(d.getElementById("me-history").textContent));
+
+    // backup: export then import validation
+    const D = f.contentWindow.Devv;
+    const backup = JSON.parse(JSON.stringify(D.exportData()));
+    check("backup: export has everything", backup.app === "devv" && Object.keys(backup.progress).length >= 5 && backup.history.length === 1 && backup.saved.length === 1);
+    let threw = false;
+    try { D.importData({ app: "something-else" }); } catch (e) { threw = true; }
+    check("backup: foreign file refused", threw);
+    threw = false;
+    try { D.importData([1, 2, 3]); } catch (e) { threw = true; }
+    check("backup: non-object refused", threw);
+    const evil = JSON.parse('{"app":"devv","progress":{"rust/ok-id":"done","__proto__":"done","constructor":"done","../x":"done","a/b":"hacked","bad id":"done"},"notes":{"rust/ok-id":"<img src=x onerror=\\"window.__n=1\\">","x":5,"a/b":{},"__proto__":{"polluted":true}},"saved":["rust/ok-id","rust/ok-id","<script>",5,null],"days":["2026-01-01","nope",7],"history":[{"round":"' + "x".repeat(500) + '","date":123,"strong":1000000000,"partial":-1,"missed":"abc","seconds":{},"items":[{"id":"<x>","grade":"strong"},{"id":"a/b","grade":"evil"},{"id":"a/b","grade":"strong","seconds":"NaN"}]},"junk",null,42]}');
+    const res = D.importData(evil);
+    check("backup: only valid progress kept", res.progress === 1 && D.status("rust/ok-id") === "done", JSON.stringify(res));
+    check("backup: only valid notes kept", res.notes === 1);
+    check("backup: saved list deduplicated and filtered", res.saved === 1);
+    const h = D.history()[0];
+    check("backup: history numbers and strings sanitised", D.history().length === 1 && h.round.length === 40 && h.date === "" && h.strong === 0 && h.partial === 0 && h.missed === 0 && h.seconds === 0 && h.items.length === 1 && h.items[0].seconds === 0, JSON.stringify(h).slice(0, 200));
+    check("backup: no prototype pollution", ({}).polluted === undefined && ({}).done === undefined && !Object.prototype.hasOwnProperty.call(D.allProgress(), "__proto__"));
+    const future = D.previewData({ app: "devv" });
+    check("backup: a file can be inspected without changing anything", future.progress === 0 && D.status("rust/ok-id") === "done");
+    D.importData({ app: "devv", progress: { "rust/ok-id": "done" }, notes: { "rust/ok-id": "<img src=x onerror=\"window.__n=1\">" }, saved: ["rust/ok-id"], days: ["2999-01-01", "2026-13-45", "2026-01-01"], history: D.history() });
+    check("backup: made-up future and impossible dates are dropped", saved("devv:days").length === 1 && saved("devv:days")[0] === "2026-01-01", JSON.stringify(saved("devv:days")));
+    check("backup: storage holds only the clean data", Object.keys(saved("devv:progress")).length === 1 && saved("devv:days").length === 1);
+    d = await load("/me/");
+    await waitFor(() => d.querySelectorAll("#me-tiles .tile").length === 5);
+    await sleep(300);
+    check("me: imported note is inert", !d.querySelector(".note-card img") && f.contentWindow.__n !== 1 && d.querySelector(".note-card p").textContent.includes("<img"));
+    check("me: unknown question id still listed safely", /rust\/ok-id/.test(d.getElementById("me-notes").textContent));
+
+    // a real backup restores correctly
+    f.contentWindow.Devv.importData(backup);
+    d = await load("/me/");
+    await waitFor(() => d.querySelectorAll("#me-tiles .tile").length === 5);
+    check("backup: real backup restores", d.querySelectorAll("#me-revise .q-row").length === 3 && d.querySelectorAll("#me-history .q-row").length === 1);
+
+    // garbage already in storage must not break pages
+    localStorage.setItem("devv:progress", "{not json");
+    localStorage.setItem("devv:notes", "[1,2,3]");
+    localStorage.setItem("devv:saved", '{"a":1}');
+    localStorage.setItem("devv:history", '"text"');
+    localStorage.setItem("devv:days", "null");
+    localStorage.setItem("devv:draft", "{broken");
+    d = await load("/" + Q + "/");
+    check("garbage storage: question page still works", !!d.querySelector(".code-copy") && d.getElementById("save-btn").textContent === "Save for later");
+    d = await load("/me/");
+    check("garbage storage: progress page still works", await waitFor(() => d.querySelectorAll("#me-tiles .tile").length === 5));
+    d = await load("/contribute/");
+    check("garbage storage: contribute page still works", d.getElementById("ready-count").textContent === "1 / 5");
+    d = await load("/interview/");
+    check("garbage storage: interview page still works", await waitFor(() => d.getElementById("iv-available").textContent.startsWith(TOTAL + " questions")));
+
+    // reset
+    d = await load("/me/");
+    await waitFor(() => d.querySelectorAll("#me-tiles .tile").length === 5);
+    f.contentWindow.confirm = () => true;
+    const reloaded = new Promise((r) => { f.onload = r; });
+    d.getElementById("me-reset").click();
+    await reloaded;
+    check("reset: everything removed", ["progress", "notes", "saved", "days", "history"].every((k) => localStorage.getItem("devv:" + k) === null));
+
+    // not found page
+    const nf = await fetch("/404.html");
+    check("404 page exists", nf.ok && /not here/.test(await nf.text()));
+  } catch (e) {
+    check("harness crashed", false, e && e.stack);
+  }
+  out.textContent += "DONE\n";
+})();
+</script>

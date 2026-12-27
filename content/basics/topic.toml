@@ -1,0 +1,3 @@
+name = "Computer Basics"
+description = "How numbers, text and memory really behave, in any language."
+order = 9

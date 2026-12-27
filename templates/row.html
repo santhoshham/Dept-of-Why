@@ -1,0 +1,8 @@
+<a class="q-row" href="/{{ q.id }}/" data-id="{{ q.id }}" data-tags="{% for tag in q.tags %}{{ tag }} {% endfor %}" data-difficulty="{{ q.difficulty.as_str() }}" data-important="{{ q.important }}">
+  <span class="q-status" aria-hidden="true"></span>
+  <span class="q-title">{{ q.title }}</span>
+  <span class="q-state" hidden></span>
+  {% if q.important %}<span class="pill pill-important">Important</span>{% endif %}
+  <span class="q-topic">{{ q.topic_name }}</span>
+  <span class="pill pill-{{ q.difficulty.as_str() }}">{{ q.difficulty.label() }}</span>
+</a>
