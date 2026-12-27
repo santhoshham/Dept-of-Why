@@ -1,0 +1,62 @@
+# Site settings. Change `repo` to your GitHub repository once you create it:
+# the contribution page and the "Fix this answer" links are built from it.
+title = "It Works. But Why?"
+tagline = "Technical questions and internals, explained in detail. Free for students, interview prep and anyone who wants to learn."
+repo = "https://github.com/your-username/devv-questions"
+# The public address of the site, without a slash at the end. Set it once the
+# site is live: the build then also writes sitemap.xml and robots.txt.
+# url = "https://example.com"
+
+# The founder: on the About page, and by name at the bottom of every page.
+[creator]
+name = "Santhosh A M"
+role = "Software Engineer at Juspay"
+github = "santhoshham"
+
+# The story on the About page, one entry per paragraph.
+story = [
+  "While I was learning, I kept looking for one kind of question. Not \"solve this problem\", but \"why does it work like that?\" Why do arrays start at 0? Where does a hash map really put your key?",
+  "I could not find the important ones in one place. I had to search page after page, or ask an AI one question at a time and hope I was asking the right thing.",
+  "So I thought: I can build that place myself. This is it. It is free, and it is for everyone who is not happy with \"that is just how it works\".",
+]
+
+# "True or false?" on the About page. `question` is the page that explains it;
+# the build stops if that question does not exist.
+[[guess]]
+claim = "Deleting a 1 GB file takes about as long as writing it."
+truth = false
+because = "In our test, writing took about 320 milliseconds and deleting about 4. Deleting mostly removes the record of the file, not its contents."
+question = "os/why-deleting-a-file-is-instant"
+
+[[guess]]
+claim = "When the browser blocks a request to another site, the server may already have carried it out."
+truth = true
+because = "For simple requests, the browser only hides the reply. The server has already done the work."
+question = "networks/why-the-browser-blocks-a-request-curl-can-make"
+
+[[guess]]
+claim = "A well-built website can email you your old password."
+truth = false
+because = "It does not know your password. It keeps only a hash, which cannot be turned back."
+question = "basics/why-passwords-are-hashed-not-encrypted"
+
+[[guess]]
+claim = "An O(n²) algorithm can be faster than an O(n log n) one."
+truth = true
+because = "On small inputs the simpler steps can win. Big O says how work grows, not how long it takes."
+question = "dsa/when-a-slower-big-o-is-faster"
+
+[[guess]]
+claim = "Once the fault is fixed, an overloaded server always recovers by itself."
+truth = false
+because = "If every client keeps retrying, refusing them can use up all its power, and it stays down."
+question = "system-design/why-retries-can-keep-a-system-down"
+
+[[guess]]
+claim = "In Java, == can say that two equal strings are different."
+truth = true
+because = "For objects, == asks whether they are the same object in memory, not whether the text is the same."
+question = "java/equals-vs-double-equals"
+
+# Topics are not listed here. Every folder inside content/ is a topic; its
+# name, description and position come from the topic.toml inside that folder.

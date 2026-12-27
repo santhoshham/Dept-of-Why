@@ -1,0 +1,3 @@
+name = "Java"
+description = "Core Java, collections internals and the JVM."
+order = 2

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}About · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="topic-head">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="crumb" href="/">← Home</a>
+    <div class="who">
+      <span class="avatar" aria-hidden="true">{{ site.creator.initials() }}</span>
+      <div>
+        <p class="eyebrow">Who made this</p>
+        <h1>{{ site.creator.name }}</h1>
+        <p class="lead">{{ site.creator.role }} · {{ site.creator.location }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap about-grid">
+  <div>
+    <div class="prose">
+      {% for paragraph in site.creator.about %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
+    <div class="chip-row">
+      {% for skill in site.creator.skills %}<span class="skill">{{ skill }}</span>{% endfor %}
+    </div>
+    {% if !site.creator.timeline.is_empty() %}
+    <h2 class="section-title section-title-small">Background</h2>
+    <ol class="timeline">
+      {% for entry in site.creator.timeline %}<li><span class="when">{{ entry.when }}</span><span>{{ entry.what }}</span></li>{% endfor %}
+    </ol>
+    {% endif %}
+  </div>
+  <div>
+    <h2 class="section-title section-title-small">Find me</h2>
+    <div class="q-list link-list">
+      {% for link in site.creator.links %}<a class="link-card" href="{{ link.url }}"><span class="link-label">{{ link.label }}</span><span class="link-handle">{{ link.handle }}</span><span class="link-arrow" aria-hidden="true">↗</span></a>{% endfor %}
+    </div>
+    <h2 class="section-title section-title-small">Contributors</h2>
+    <ul class="q-list people">
+      {% for c in contributors %}<li><span>{{ c.0 }}</span><span class="q-topic">{{ c.1 }} question{% if c.1 != 1 %}s{% endif %}</span></li>{% endfor %}
+    </ul>
+    <p class="c-note">Add a question and your name appears here. <a href="/contribute/">Add one</a></p>
+  </div>
+</section>
+
+{% if !site.creator.projects.is_empty() %}
+<section class="wrap">
+  <h2 class="section-title">Other things I have built</h2>
+  <div class="topic-grid">
+    {% for project in site.creator.projects %}
+    {% if project.url.is_empty() %}
+    <div class="topic-card is-static"><h3>{{ project.name }}</h3><p>{{ project.about }}</p><span class="card-foot">Not public yet</span></div>
+    {% else %}
+    <a class="topic-card" href="{{ project.url }}"><h3>{{ project.name }}</h3><p>{{ project.about }}</p><span class="card-foot">Open ↗</span></a>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap">
+  <h2 class="section-title">How this site is made</h2>
+  <div class="steps steps-flush">
+    <div class="step"><span class="step-n">01</span><h3>Written in Rust</h3><p>A small Rust program reads every question and builds the whole site.</p></div>
+    <div class="step"><span class="step-n">02</span><h3>Questions are plain text</h3><p>Each question is one Markdown file, so anyone can read, fix or add one.</p></div>
+    <div class="step"><span class="step-n">03</span><h3>Reviewed before it goes live</h3><p>Every contribution is checked automatically, then approved by a person.</p></div>
+    <div class="step"><span class="step-n">04</span><h3>Free</h3><p>No sign-up, no adverts, no paywall.</p></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Mock interview · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="topic-head" id="iv-head">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="crumb" href="/">← Home</a>
+    <p class="eyebrow">Practise under pressure</p>
+    <h1>Mock interview</h1>
+    <p class="lead">A timed round, one question at a time, with no answers until it is over. Then each answer is checked against the key points a good answer needs, so you see exactly what you covered and what you missed.</p>
+  </div>
+</section>
+
+<section class="wrap iv-setup" id="iv-setup">
+  <form id="iv-form" novalidate>
+    <div class="c-step">
+      <h2><span class="step-n">01</span>Pick a round</h2>
+      <div class="round-grid">
+        <label class="round"><input type="radio" name="round" value="quick" checked><span class="round-box"><strong>Quick screen</strong><span>5 questions · 2 minutes each</span><span class="round-note">Like a first phone call. Easy to medium.</span></span></label>
+        <label class="round"><input type="radio" name="round" value="rapid"><span class="round-box"><strong>Rapid fire</strong><span>8 questions · 45 seconds each</span><span class="round-note">One or two lines per answer. Say the key points and move on.</span></span></label>
+        <label class="round"><input type="radio" name="round" value="technical"><span class="round-box"><strong>Technical round</strong><span>8 questions · 3 minutes each</span><span class="round-note">Like a full technical round. It gets harder as it goes.</span></span></label>
+        <label class="round"><input type="radio" name="round" value="deep"><span class="round-box"><strong>Deep dive</strong><span>6 questions · 4 minutes each</span><span class="round-note">Pick one topic below and go deep on it.</span></span></label>
+      </div>
+    </div>
+
+    <div class="c-step">
+      <h2><span class="step-n">02</span>Topics</h2>
+      <div class="topic-chips">
+        {% for t in site.topics %}<label class="pick"><input type="checkbox" name="topic" value="{{ t.slug }}" checked><span>{{ t.name }}</span></label>{% endfor %}
+      </div>
+      <p class="c-note"><button class="link-btn link-btn-inline" type="button" id="iv-all">Select all</button> · <button class="link-btn link-btn-inline" type="button" id="iv-none">Clear</button> · <span id="iv-available"></span></p>
+    </div>
+
+    <div class="c-step">
+      <h2><span class="step-n">03</span>How you answer</h2>
+      <div class="segmented">
+        <label><input type="radio" name="mode" value="type" checked><span>Type my answers</span></label>
+        <label><input type="radio" name="mode" value="speak"><span>Answer out loud</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="iv-fresh" checked>Prefer questions I have not finished yet</label>
+    </div>
+
+    <p class="c-error" id="iv-error" role="status" hidden></p>
+    <div class="c-actions">
+      <button class="btn" type="submit" id="iv-start">Start the interview</button>
+    </div>
+  </form>
+
+  <aside class="c-side">
+    <div class="ready">
+      <div class="ready-top"><span>House rules</span></div>
+      <ul class="rules">
+        <li>The clock starts when a question appears, and it does not pause.</li>
+        <li>You see no answers until the round is over.</li>
+        <li>You can skip, but a skip counts as a miss.</li>
+        <li>At the end your answers are checked against the key points. Short and clear beats long.</li>
+      </ul>
+    </div>
+    <div class="ready" id="iv-history-box" hidden>
+      <div class="ready-top"><span>Your last rounds</span></div>
+      <ul class="iv-history" id="iv-history"></ul>
+    </div>
+  </aside>
+</section>
+
+<section class="wrap iv-run" id="iv-run" hidden>
+  <div class="iv-bar">
+    <span id="iv-count"></span>
+    <span class="iv-meta" id="iv-meta"></span>
+    <span class="iv-clock" id="iv-clock" role="timer"></span>
+  </div>
+  <div class="progress iv-time"><span class="progress-bar" id="iv-timebar"></span></div>
+
+  <div class="iv-card">
+    <p class="iv-who">Interviewer</p>
+    <h2 id="iv-title"></h2>
+    <div class="prose" id="iv-question"></div>
+  </div>
+
+  <div class="iv-answer">
+    <label class="iv-who" for="iv-text">You</label>
+    <textarea id="iv-text" rows="9" placeholder="Answer as you would say it. A clear structure matters more than length."></textarea>
+    <p class="iv-speak" id="iv-speak" hidden>Answer out loud now. Press Done when you have finished.</p>
+  </div>
+
+  <div class="c-actions">
+    <button class="btn" type="button" id="iv-submit">Submit answer</button>
+    <button class="btn btn-ghost" type="button" id="iv-skip">Skip</button>
+    <button class="link-btn" type="button" id="iv-end">End interview</button>
+  </div>
+</section>
+
+<section class="wrap iv-debrief" id="iv-debrief" hidden>
+  <h2 class="section-title">Debrief</h2>
+  <p class="section-sub">Each answer is checked against the key points a good answer needs. Open the model answer to see how it should be said.</p>
+  <div class="db-list" id="db-list"></div>
+  <div class="db-foot">
+    <span id="db-count"></span>
+    <button class="btn" type="button" id="db-done" disabled>See my result</button>
+  </div>
+</section>
+
+<section class="wrap result" id="iv-result" hidden></section>
+{% endblock %}
+{% block scripts %}<script src="/interview.js" defer></script>{% endblock %}

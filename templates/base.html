@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only scripts and styles from this site may run. Even if a harmful
+       contribution slipped through review, the browser would refuse to run it. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>{% block title %}{{ site.title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.tagline }}{% endblock %}">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block share_title %}{{ site.title }}{% endblock %}">
+  <meta property="og:description" content="{% block share_description %}{{ site.tagline }}{% endblock %}">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme.js?v={{ site.version }}"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css?v={{ site.version }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/"><span class="brand-mark">&gt;_</span>{{ site.title }}</a>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="/#topics">Topics</a>
+        <a href="/contribute/">Contribute</a>
+        <a href="/about/">About</a>
+        <a class="only-small" href="/me/">My progress</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-progress" id="nav-progress" href="/me/" hidden></a>
+        <button id="search-open" class="search-btn" type="button">Search <kbd>/</kbd></button>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch between dark and light theme">◐</button>
+        <a class="btn btn-small nav-cta" href="/contribute/">Add a question</a>
+        <button id="menu-toggle" class="icon-btn menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <span>Built by <a href="/about/">{{ site.creator.name }}</a></span>
+      <span><a href="/me/">My progress</a> · <a href="{{ site.repo }}">GitHub</a> · <a href="{{ site.repo }}/blob/main/CONTRIBUTING.md">How to contribute</a></span>
+    </div>
+  </footer>
+
+  <div class="palette" id="palette" hidden>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search questions">
+      <input id="palette-input" type="search" placeholder="Search every question" autocomplete="off" aria-label="Search every question">
+      <div class="palette-results" id="palette-results"></div>
+      <p class="palette-hint"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</p>
+    </div>
+  </div>
+  <script src="/store.js?v={{ site.version }}" defer></script>
+  <script src="/app.js?v={{ site.version }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

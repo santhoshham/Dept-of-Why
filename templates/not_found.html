@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="topic-head not-found">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <img class="lost-cat" src="/boss-cat.jpg?v={{ site.version }}" width="132" height="132" alt="A very serious cat in a black suit and tie">
+    <p class="eyebrow">404</p>
+    <h1>It does not work. <span class="grad">And we know why.</span></h1>
+    <p class="lead">This page is not in our files. It was renamed, removed, or pushed off the desk. Search for it, or start from the list of topics.</p>
+    <div class="hero-actions">
+      <a class="btn" href="/#topics">Browse topics</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

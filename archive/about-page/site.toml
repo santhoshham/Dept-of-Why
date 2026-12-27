@@ -1,0 +1,73 @@
+# Site settings. Change `repo` to your GitHub repository once you create it:
+# the contribution page and the "Improve this answer" links are built from it.
+title = "Devv Questions"
+tagline = "Technical questions and internals, explained in detail. Free for students, interview prep and anyone who wants to learn."
+repo = "https://github.com/your-username/devv-questions"
+# The public address of the site, without a slash at the end. Set it once the
+# site is live: the build then also writes sitemap.xml and robots.txt.
+# url = "https://example.com"
+
+# Shown on the About page and at the bottom of every page.
+[creator]
+name = "Santhosh A M"
+role = "Software Engineer at Juspay"
+location = "Bangalore, India"
+about = [
+  "I am a software engineer at Juspay, based in Bangalore. I build full-stack web applications, and I am currently learning Rust: the program that generates this site is written in it.",
+  "This site started as a place to post what I study. I opened it up so that students, people preparing for interviews, and anyone who wants to learn can use it for free, and add questions of their own.",
+]
+skills = ["Rust (learning)", "JavaScript", "React", "Node.js", "Express", "MongoDB", "DSA", "Operating Systems", "Networks"]
+
+[[creator.links]]
+label = "Portfolio"
+handle = "santhosham.is-a.dev"
+url = "https://santhosham.is-a.dev/"
+
+[[creator.links]]
+label = "GitHub"
+handle = "@santhoshham"
+url = "https://github.com/santhoshham"
+
+[[creator.links]]
+label = "LinkedIn"
+handle = "in/santhosh-am"
+url = "https://www.linkedin.com/in/santhosh-am/"
+
+[[creator.links]]
+label = "LeetCode"
+handle = "sandysanthoshgo007"
+url = "https://leetcode.com/sandysanthoshgo007"
+
+[[creator.links]]
+label = "Email"
+handle = "santhoshamdevv@gmail.com"
+url = "mailto:santhoshamdevv@gmail.com"
+
+[[creator.timeline]]
+when = "Now"
+what = "Working at Juspay, Bangalore"
+
+[[creator.timeline]]
+when = "2021 to 2025"
+what = "B.Tech in Information Technology, Bannari Amman Institute of Technology"
+
+[[creator.timeline]]
+when = "2024"
+what = "2nd place, BIT Hacks hackathon"
+
+[[creator.projects]]
+name = "Mentor-Student Query Portal"
+about = "A role-based portal where students raise queries and mentors track and answer them."
+url = "https://query-portal-nine.vercel.app"
+
+[[creator.projects]]
+name = "Food Ordering Website"
+about = "A full-stack food delivery site with sign-in, a cart, category filters and payments."
+url = "https://github.com/santhoshham/Food_Website"
+
+[[creator.projects]]
+name = "LeftoverEats"
+about = "In progress: a marketplace that connects restaurants holding surplus food with nearby buyers."
+
+# Topics are not listed here. Every folder inside content/ is a topic; its
+# name, description and position come from the topic.toml inside that folder.

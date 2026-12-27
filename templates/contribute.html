@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Add a question · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="topic-head c-head">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="crumb" href="/">← Home</a>
+    <p class="eyebrow">Open to everyone</p>
+    <h1>Teach what you <span class="grad">just learned.</span></h1>
+    <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
+    <dl class="stats">
+      <div><dt>{{ site.total_questions() }}</dt><dd>questions so far</dd></div>
+      <div><dt>{{ contributors }}</dt><dd>contributors</dd></div>
+      <div><dt>{{ site.topics.len() }}</dt><dd>topics</dd></div>
+    </dl>
+    <div class="mode" role="tablist" aria-label="How do you want to contribute?">
+      <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="form">Use the form</button>
+      <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="git">Use git <span class="optional">for developers</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap contribute" id="mode-form">
+  <form class="c-form" id="c-form" data-repo="{{ site.repo }}" novalidate>
+    <div class="c-step">
+      <h2><span class="step-n">01</span>Where does it belong?</h2>
+      <div class="topic-chips" role="radiogroup" aria-label="Topic">
+        {% for t in site.topics %}<label class="pick"><input type="radio" name="topic" value="{{ t.slug }}"{% if loop.first %} checked{% endif %}><span>{{ t.name }}</span></label>{% endfor %}
+        <label class="pick pick-new"><input type="radio" name="topic" value="__new"><span>+ New topic</span></label>
+      </div>
+      <div class="new-topic" id="c-new-topic" hidden>
+        <div class="field">
+          <label for="c-topic-name">New topic name</label>
+          <input id="c-topic-name" type="text" maxlength="40" placeholder="Kubernetes">
+        </div>
+        <div class="field">
+          <label for="c-topic-desc">What the topic covers <span class="optional">optional</span></label>
+          <input id="c-topic-desc" type="text" maxlength="120" placeholder="Pods, deployments, services and how the cluster works.">
+        </div>
+      </div>
+    </div>
+
+    <div class="c-step">
+      <h2><span class="step-n">02</span>The question</h2>
+      <div class="field">
+        <label for="c-title">Title</label>
+        <input id="c-title" type="text" maxlength="120" placeholder="How does a HashMap store its entries?">
+      </div>
+      <div class="field-row">
+        <fieldset class="field">
+          <legend>Difficulty</legend>
+          <div class="segmented">
+            <label><input type="radio" name="difficulty" value="easy" checked><span>Easy</span></label>
+            <label><input type="radio" name="difficulty" value="medium"><span>Medium</span></label>
+            <label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="c-tags">Tags <span class="optional">optional, comma separated</span></label>
+          <input id="c-tags" type="text" placeholder="collections, hashing">
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-question">Ask it the way an interviewer would</label>
+        <textarea id="c-question" rows="4" placeholder="You call map.insert(key, value). Where does the entry go, and how is it found again?"></textarea>
+      </div>
+    </div>
+
+    <div class="c-step">
+      <h2><span class="step-n">03</span>The answer</h2>
+      <div class="editor">
+        <div class="toolbar" role="toolbar" aria-label="Formatting">
+          <button type="button" data-md="heading" title="Section heading">## heading</button>
+          <button type="button" data-md="bold" title="Bold">**bold**</button>
+          <button type="button" data-md="code" title="Inline code">`code`</button>
+          <button type="button" data-md="block" title="Code block">``` block</button>
+          <button type="button" data-md="list" title="List item">- list</button>
+          <button type="button" data-md="table" title="Table">| table</button>
+          <span class="count" id="c-count">0 words</span>
+        </div>
+        <textarea id="c-answer" rows="13" aria-label="The answer" placeholder="**Short answer:** two or three sentences that answer the question directly.
+
+## Start from the problem
+What goes wrong without this? Why are the obvious solutions not enough?
+
+## How it works
+Explain each term the first time you use it. Walk through one example with real values, step by step.
+
+## A common mistake
+What people usually get wrong, and why.
+
+## Say it in one breath
+&quot;Two or three sentences you could say out loud in an interview.&quot;"></textarea>
+      </div>
+    </div>
+
+    <div class="c-step">
+      <h2><span class="step-n">04</span>Why this question?</h2>
+      <p class="c-hint">No question goes up without a reason. One sentence each. If this is hard to fill in, the question may need to be sharper, or it may already be covered by another one.</p>
+      <div class="field">
+        <label for="c-why-reason">Why does this question need to exist?</label>
+        <input id="c-why-reason" type="text" maxlength="300" placeholder="People know the rule but not the problem it solves.">
+      </div>
+      <div class="field">
+        <label for="c-why-satisfies">What does it cover in this topic?</label>
+        <input id="c-why-satisfies" type="text" maxlength="300" placeholder="Knowing when memory can be given back.">
+      </div>
+      <div class="field">
+        <label for="c-why-adds">What can the reader do afterwards?</label>
+        <input id="c-why-adds" type="text" maxlength="300" placeholder="They can explain a crash instead of guessing.">
+      </div>
+      <div class="field">
+        <label for="c-why-importance">What would be missing without it?</label>
+        <input id="c-why-importance" type="text" maxlength="300" placeholder="The other questions would assume something nobody explained.">
+      </div>
+    </div>
+
+    <div class="c-step">
+      <h2><span class="step-n">05</span>Your credit</h2>
+      <div class="field">
+        <label for="c-author">Your name or GitHub username</label>
+        <input id="c-author" type="text" maxlength="40" placeholder="octocat">
+      </div>
+    </div>
+
+    <p class="c-error" id="c-error" role="status" hidden></p>
+
+    <div class="c-actions">
+      <button class="btn" type="submit">Send for approval <kbd>Ctrl</kbd> <kbd>Enter</kbd></button>
+      <button class="btn btn-ghost" type="button" id="c-copy">Copy the file</button>
+      <button class="link-btn" type="button" id="c-clear">Clear form</button>
+    </div>
+    <p class="c-note">Sending opens GitHub with your file filled in, so you need a free GitHub account. Your draft is saved in this browser while you type. Only have a question and no answer? <a href="{{ site.issue_url() }}">Suggest it here instead.</a></p>
+  </form>
+
+  <aside class="c-side">
+    <div class="c-preview">
+      <div class="try-top">
+        <span class="try-dots"><i></i><i></i><i></i></span>
+        <span class="c-path" id="c-path">content/</span>
+        <span class="tabs">
+          <button class="tab is-active" type="button" data-tab="look">Preview</button>
+          <button class="tab" type="button" data-tab="file">File</button>
+        </span>
+      </div>
+      <div class="c-look" id="c-look">
+        <div class="q-meta"><span class="pill pill-easy" id="p-difficulty">Easy</span><span class="q-topic" id="p-topic"></span></div>
+        <h3 class="p-title" id="p-title"></h3>
+        <div class="prose" id="p-question"></div>
+        <div class="p-answer">
+          <span class="p-answer-label">Answer</span>
+          <div class="prose" id="p-answer"></div>
+        </div>
+        <p class="q-foot">Written by <strong id="p-author"></strong></p>
+      </div>
+      <pre id="c-file" hidden><code id="c-preview"></code></pre>
+    </div>
+
+    <div class="ready" id="ready">
+      <div class="ready-top"><span>Ready to send</span><span id="ready-count">0 / 6</span></div>
+      <div class="progress"><span class="progress-bar" id="ready-bar"></span></div>
+      <ul class="ready-list">
+        <li data-check="topic">Topic chosen</li>
+        <li data-check="title">Question title</li>
+        <li data-check="question">Question written</li>
+        <li data-check="answer">Answer written</li>
+        <li data-check="why">Why it matters</li>
+        <li data-check="author">Your name</li>
+      </ul>
+    </div>
+  </aside>
+</section>
+
+<section class="wrap" id="mode-git" hidden>
+  <div class="git-grid">
+    <div class="term">
+      <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>terminal</span><button class="copy-btn" type="button" data-copy="git-cmds">Copy</button></div>
+      <pre><code id="git-cmds"><span class="cm"># 1. fork the repo on GitHub, then clone your fork</span>
+git clone https://github.com/YOUR-USERNAME/YOUR-FORK.git
+cd YOUR-FORK
+git checkout -b add-my-question
+
+<span class="cm"># 2. create content/&lt;topic&gt;/&lt;your-question&gt;.md</span>
+
+<span class="cm"># 3. validate it, and build the site if you want to see it</span>
+cargo run -- check
+cargo run -- build
+
+<span class="cm"># 4. send it</span>
+git add content
+git commit -m "Add question: your title"
+git push origin add-my-question
+<span class="cm"># then open a pull request on GitHub</span></code></pre>
+    </div>
+    <div class="term">
+      <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>content/topic/your-question.md</span><button class="copy-btn" type="button" data-copy="git-file">Copy</button></div>
+      <pre><code id="git-file">+++
+title = "How does X work?"
+difficulty = "easy"
+important = false
+tags = ["tag-one", "tag-two"]
+author = "your-github-username"
+
+[why]
+reason = "Why this question needs to exist."
+satisfies = "What it covers in this topic."
+adds = "What the reader can do afterwards."
+importance = "What would be missing without it."
++++
+
+The question, as an interviewer would ask it.
+
+&lt;!-- answer --&gt;
+
+**Short answer:** two or three sentences.
+
+## Start from the problem
+What goes wrong without this?
+
+## How it works
+One example with real values, step by step.
+
+## Say it in one breath
+"What you would say out loud."</code></pre>
+    </div>
+  </div>
+  <ul class="c-tips git-rules">
+    <li><strong>File name:</strong> lowercase letters, digits and hyphens. It becomes the page address.</li>
+    <li><strong>difficulty:</strong> exactly <code>easy</code>, <code>medium</code> or <code>hard</code>.</li>
+    <li><strong>New topic:</strong> put the file in a new folder and add <code>topic_name</code> and <code>topic_description</code> to the header.</li>
+    <li><strong>The check fails on:</strong> a missing header field, a missing or empty <code>[why]</code> block, an empty question or answer, a duplicate title, or an unknown header field.</li>
+    <li><strong>Ask how or why:</strong> questions about how things work inside. No coding problems to solve; other sites already have those.</li>
+    <li><strong>Write it to teach:</strong> short answer first, every term explained, one worked example, every table cell filled. <code>content/os/race-condition.md</code> is the model.</li>
+    <li><strong>Not allowed:</strong> raw HTML (it shows as plain text) and pictures hosted on other sites.</li>
+  </ul>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title">What happens after you send</h2>
+  <div class="steps steps-flush">
+    <div class="step"><span class="step-n">01</span><h3>It becomes a pull request</h3><p>GitHub opens with your file ready. Confirm it there and you are done.</p></div>
+    <div class="step"><span class="step-n">02</span><h3>A robot checks it</h3><p>The file must be complete, correctly formatted and not a duplicate.</p></div>
+    <div class="step"><span class="step-n">03</span><h3>A maintainer approves</h3><p>The site rebuilds and your question is live, with your name on it.</p></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/contribute.js?v={{ site.version }}" defer></script>{% endblock %}

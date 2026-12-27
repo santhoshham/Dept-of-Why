@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ q.title }} · {{ site.title }}{% endblock %}
+{% block description %}{{ q.summary }}{% endblock %}
+{% block share_title %}{{ q.title }}{% endblock %}
+{% block share_description %}{{ q.summary }}{% endblock %}
+{% block content %}
+<article class="wrap question" data-question-id="{{ q.id }}">
+  <a class="crumb" href="/{{ topic.slug }}/">← {{ topic.name }}</a>
+  <div class="q-meta">
+    <span class="pill pill-{{ q.difficulty.as_str() }}">{{ q.difficulty.label() }}</span>
+    {% if q.important %}<span class="pill pill-important">Important</span>{% endif %}
+    {% for tag in q.tags %}<a class="tag tag-link" href="/tag/{{ tag }}/">#{{ tag }}</a>{% endfor %}
+    <button class="save-btn" id="save-btn" type="button" aria-pressed="false">Save for later</button>
+  </div>
+  <h1>{{ q.title }}</h1>
+  <div class="prose">{{ q.question_html|safe }}</div>
+
+  {% if !q.points.is_empty() %}
+  <div class="attempt" id="try">
+    <label class="attempt-label" for="try-text">Try it first <span>a few lines is enough</span></label>
+    <textarea id="try-text" rows="4" placeholder="Type or speak your answer the way you would say it, then check it."></textarea>
+    <div class="attempt-actions">
+      <button class="btn btn-small" id="try-check" type="button">Check my answer</button>
+      <button class="btn btn-small btn-ghost mic-btn" id="try-mic" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span id="try-mic-label">Speak</span></button>
+      <span class="attempt-note">Your text is checked in your browser and never sent to us.<span id="try-mic-note" hidden> Speech is turned into text by your browser, which may process the audio online.</span></span>
+    </div>
+    <p class="mic-status" id="try-mic-status" role="status"></p>
+    <div class="verdict" id="try-verdict" hidden></div>
+  </div>
+  {% endif %}
+
+  <details class="answer">
+    <summary>
+      <span class="answer-closed">Answer it yourself first, then <strong>reveal the answer</strong></span>
+      <span class="answer-open">Answer</span>
+    </summary>
+    <div class="prose">{{ q.answer_html|safe }}</div>
+    <div class="mark">
+      <span>How did it go?</span>
+      <button class="mark-btn mark-done" type="button" data-mark="done">Got it</button>
+      <button class="mark-btn mark-revise" type="button" data-mark="revise">Need to revise</button>
+      <a class="btn btn-small" id="next-random" href="/{{ topic.slug }}/" hidden>Next question →</a>
+    </div>
+  </details>
+  <p class="keys"><kbd>Space</kbd> reveal · <kbd>G</kbd> got it · <kbd>R</kbd> revise · <kbd>N</kbd> random question · <kbd>←</kbd> <kbd>→</kbd> previous and next</p>
+
+  <details class="why">
+    <summary>Why this question is here</summary>
+    <dl>
+      <div><dt>Why ask it</dt><dd>{{ q.why.reason }}</dd></div>
+      <div><dt>What it covers in {{ topic.name }}</dt><dd>{{ q.why.satisfies }}</dd></div>
+      <div><dt>What you gain</dt><dd>{{ q.why.adds }}</dd></div>
+      <div><dt>What would be missing without it</dt><dd>{{ q.why.importance }}</dd></div>
+    </dl>
+  </details>
+
+
+  <details class="notes" id="notes">
+    <summary><span>My notes</span><span class="notes-state" id="notes-state"></span></summary>
+    <textarea id="notes-text" rows="5" maxlength="4000" aria-label="My notes" placeholder="Write what you want to remember. Only you can see this: it is saved in this browser."></textarea>
+  </details>
+
+  <p class="q-foot">Written by <strong>{{ q.author }}</strong> · Found a mistake? <a href="{{ edit_url }}">Fix this answer</a></p>
+
+  <nav class="pager" aria-label="More questions">
+    {% if let Some(p) = prev %}<a class="pager-link" data-nav="prev" href="/{{ p.id }}/"><span>← Previous</span>{{ p.title }}</a>{% else %}<span></span>{% endif %}
+    {% if let Some(n) = next %}<a class="pager-link pager-next" data-nav="next" href="/{{ n.id }}/"><span>Next →</span>{{ n.title }}</a>{% endif %}
+  </nav>
+</article>
+{% endblock %}

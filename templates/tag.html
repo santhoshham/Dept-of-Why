@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}#{{ tag }} questions · {{ site.title }}{% endblock %}
+{% block description %}Every question tagged {{ tag }}, each with a detailed answer.{% endblock %}
+{% block content %}
+<section class="topic-head">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="crumb" href="/">← All topics</a>
+    <p class="eyebrow">Tag</p>
+    <h1>#{{ tag }}</h1>
+    <p class="lead">{{ questions.len() }} {% if questions.len() == 1 %}question{% else %}questions{% endif %} across the site with this tag.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="q-list">
+    {% for q in questions %}{% include "row.html" %}{% endfor %}
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title section-title-small">Other tags</h2>
+  <div class="tag-cloud">
+    {% for (name, count) in others %}<a class="tag tag-link" href="/tag/{{ name }}/">#{{ name }} <span>{{ count }}</span></a>{% endfor %}
+  </div>
+</section>
+{% endblock %}

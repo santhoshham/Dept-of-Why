@@ -1,0 +1,499 @@
+// The "Add a question" page: builds the content file from the form, shows a
+// live preview, and opens GitHub with the file filled in so it becomes a pull request.
+(function () {
+  var form = document.getElementById("c-form");
+  if (!form) return;
+
+  var DRAFT_KEY = "devv:draft";
+  var NEW_TOPIC = "__new";
+  var MAX_URL = 7000; // longer than this and the file is copied instead of sent in the link
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  var fields = {
+    topicName: byId("c-topic-name"),
+    topicDesc: byId("c-topic-desc"),
+    title: byId("c-title"),
+    author: byId("c-author"),
+    tags: byId("c-tags"),
+    question: byId("c-question"),
+    answer: byId("c-answer"),
+    whyReason: byId("c-why-reason"),
+    whySatisfies: byId("c-why-satisfies"),
+    whyAdds: byId("c-why-adds"),
+    whyImportance: byId("c-why-importance"),
+  };
+  // Name in the file, field in the form.
+  var WHY = [
+    ["reason", "whyReason"],
+    ["satisfies", "whySatisfies"],
+    ["adds", "whyAdds"],
+    ["importance", "whyImportance"],
+  ];
+  var newTopicBox = byId("c-new-topic");
+  var messageBox = byId("c-error");
+  var existingTitles = [];
+  var topicValues = Array.prototype.map.call(form.querySelectorAll('input[name="topic"]'), function (radio) {
+    return radio.value;
+  });
+
+  fetch("/questions.json", { cache: "no-cache" })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (list) {
+      existingTitles = list.map(function (q) {
+        return q.title.toLowerCase();
+      });
+    })
+    .catch(function () {});
+
+  // ----- Reading the form -----
+
+  // "How does X work?" -> "how-does-x-work"
+  function slugify(text) {
+    return text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60)
+      .replace(/-+$/, "");
+  }
+
+  function oneLine(input) {
+    return input.value.replace(/\s+/g, " ").trim();
+  }
+
+  // Free text must not contain the marker that separates question from answer.
+  function body(input) {
+    return input.value.replace(/<!--\s*answer\s*-->/gi, "").trim();
+  }
+
+  function checked(name) {
+    return form.querySelector('input[name="' + name + '"]:checked');
+  }
+
+  function isNewTopic() {
+    return checked("topic").value === NEW_TOPIC;
+  }
+
+  function topicSlug() {
+    return isNewTopic() ? slugify(fields.topicName.value) : checked("topic").value;
+  }
+
+  function topicLabel() {
+    if (isNewTopic()) return oneLine(fields.topicName) || "New topic";
+    return checked("topic").nextElementSibling.textContent;
+  }
+
+  function difficulty() {
+    return checked("difficulty").value;
+  }
+
+  function filePath() {
+    return "content/" + (topicSlug() || "topic") + "/" + (slugify(fields.title.value) || "your-question") + ".md";
+  }
+
+  // JSON.stringify produces a quoted, escaped string that is also valid TOML.
+  function buildFile() {
+    var tags = fields.tags.value.split(",").map(slugify).filter(Boolean);
+    var lines = [
+      "+++",
+      "title = " + JSON.stringify(oneLine(fields.title)),
+      'difficulty = "' + difficulty() + '"',
+      "important = false",
+      "tags = [" + tags.map(JSON.stringify).join(", ") + "]",
+      "author = " + JSON.stringify(oneLine(fields.author)),
+    ];
+    if (isNewTopic()) {
+      lines.push("topic_name = " + JSON.stringify(oneLine(fields.topicName)));
+      if (oneLine(fields.topicDesc)) {
+        lines.push("topic_description = " + JSON.stringify(oneLine(fields.topicDesc)));
+      }
+    }
+    lines.push("", "[why]");
+    WHY.forEach(function (part) {
+      lines.push(part[0] + " = " + JSON.stringify(oneLine(fields[part[1]])));
+    });
+    lines.push("+++", "", body(fields.question), "", "<!-- answer -->", "", body(fields.answer), "");
+    return lines.join("\n");
+  }
+
+  function newTopicExists() {
+    // Also true for the names the site keeps for its own pages.
+    var slug = slugify(fields.topicName.value);
+    return isNewTopic() && (topicValues.indexOf(slug) !== -1 || ["about", "contribute", "interview", "me", "tag"].indexOf(slug) !== -1);
+  }
+
+  // The site's own check refuses the same things: too short, or the same line twice.
+  function whyProblem() {
+    var texts = WHY.map(function (part) {
+      return oneLine(fields[part[1]]);
+    });
+    if (
+      texts.some(function (text) {
+        return text.length < 20;
+      })
+    ) {
+      return "Answer all four \"Why this question?\" lines, with at least 20 characters each.";
+    }
+    var different = texts.filter(function (text, position) {
+      return texts.map(function (t) { return t.toLowerCase(); }).indexOf(text.toLowerCase()) === position;
+    });
+    return different.length === texts.length ? "" : "Two of the \"Why this question?\" lines are the same. Each one answers a different question.";
+  }
+
+  // What the "Ready to send" list ticks off.
+  function checks() {
+    return {
+      topic: !isNewTopic() || (!!slugify(fields.topicName.value) && !newTopicExists()),
+      title: !!slugify(fields.title.value),
+      question: !!body(fields.question),
+      answer: !!body(fields.answer),
+      why: !whyProblem(),
+      author: !!oneLine(fields.author),
+    };
+  }
+
+  // Returns the first problem with the form, or an empty string when it is ready.
+  function problem() {
+    var ok = checks();
+    if (newTopicExists()) {
+      return topicValues.indexOf(slugify(fields.topicName.value)) !== -1
+        ? "That topic already exists. Pick it from the list instead."
+        : "The site uses that name for one of its own pages. Choose another topic name.";
+    }
+    if (!ok.topic) return "Give the new topic a name.";
+    if (!ok.title) return "Add a question title.";
+    if (existingTitles.indexOf(oneLine(fields.title).toLowerCase()) !== -1) {
+      return "A question with this exact title is already on the site.";
+    }
+    if (!ok.question) return "Write the question.";
+    if (!ok.answer) return "Write the answer.";
+    if (!ok.why) return whyProblem();
+    if (!ok.author) return "Add your name or GitHub username so you get the credit.";
+    return "";
+  }
+
+  function showMessage(message) {
+    messageBox.textContent = message;
+    messageBox.hidden = !message;
+  }
+
+  // ----- A small Markdown renderer for the preview -----
+  // Everything is escaped first, so typed HTML is shown as text, never run.
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function inline(text) {
+    return escapeHtml(text)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  }
+
+  // Splits one table line, "| a | b |", into its cells.
+  function cells(line) {
+    return line
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map(function (cell) {
+        return cell.trim();
+      });
+  }
+
+  function renderMarkdown(source) {
+    var lines = source.replace(/\r/g, "").split("\n");
+    var html = [];
+    var i = 0;
+
+    function collect(pattern) {
+      var items = [];
+      while (i < lines.length && pattern.test(lines[i])) {
+        items.push("<li>" + inline(lines[i].replace(pattern, "")) + "</li>");
+        i += 1;
+      }
+      return items.join("");
+    }
+
+    while (i < lines.length) {
+      var line = lines[i];
+      if (/^```/.test(line)) {
+        var code = [];
+        i += 1;
+        while (i < lines.length && !/^```/.test(lines[i])) {
+          code.push(lines[i]);
+          i += 1;
+        }
+        i += 1;
+        html.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+      } else if (/^#{1,6}\s+/.test(line)) {
+        html.push("<h3>" + inline(line.replace(/^#{1,6}\s+/, "")) + "</h3>");
+        i += 1;
+      } else if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) {
+        // A table: a header row, a row of dashes, then one row per line.
+        var head = cells(line);
+        var rows = [];
+        i += 2;
+        while (i < lines.length && /^\s*\|/.test(lines[i])) {
+          rows.push(cells(lines[i]));
+          i += 1;
+        }
+        html.push(
+          "<table><thead><tr>" +
+            head.map(function (cell) { return "<th>" + inline(cell) + "</th>"; }).join("") +
+            "</tr></thead><tbody>" +
+            rows
+              .map(function (row) {
+                return "<tr>" + head.map(function (unused, column) { return "<td>" + inline(row[column] || "") + "</td>"; }).join("") + "</tr>";
+              })
+              .join("") +
+            "</tbody></table>"
+        );
+      } else if (/^\s*[-*]\s+/.test(line)) {
+        html.push("<ul>" + collect(/^\s*[-*]\s+/) + "</ul>");
+      } else if (/^\s*\d+\.\s+/.test(line)) {
+        html.push("<ol>" + collect(/^\s*\d+\.\s+/) + "</ol>");
+      } else if (!line.trim()) {
+        i += 1;
+      } else {
+        var paragraph = [];
+        while (i < lines.length && lines[i].trim() && !/^(```|#{1,6}\s|\s*[-*]\s|\s*\d+\.\s)/.test(lines[i]) && !(paragraph.length && /^\s*\|/.test(lines[i]))) {
+          paragraph.push(lines[i]);
+          i += 1;
+        }
+        html.push("<p>" + inline(paragraph.join(" ")) + "</p>");
+      }
+    }
+    return html.join("");
+  }
+
+  function setText(element, text, placeholder) {
+    element.textContent = text || placeholder;
+    element.classList.toggle("is-empty", !text);
+  }
+
+  function setMarkdown(element, markdown, placeholder) {
+    element.innerHTML = markdown ? renderMarkdown(markdown) : '<p class="is-empty">' + placeholder + "</p>";
+  }
+
+  // ----- Keeping the page in step with the form -----
+
+  function refresh() {
+    newTopicBox.hidden = !isNewTopic();
+
+    byId("c-path").textContent = filePath();
+    byId("c-preview").textContent = buildFile();
+
+    var level = difficulty();
+    var pill = byId("p-difficulty");
+    pill.className = "pill pill-" + level;
+    pill.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+    byId("p-topic").textContent = topicLabel();
+    setText(byId("p-title"), oneLine(fields.title), "Your question title");
+    setMarkdown(byId("p-question"), body(fields.question), "Your question appears here.");
+    setMarkdown(byId("p-answer"), body(fields.answer), "Your answer appears here as you type.");
+    setText(byId("p-author"), oneLine(fields.author), "you");
+
+    var words = body(fields.answer).split(/\s+/).filter(Boolean).length;
+    byId("c-count").textContent = words + (words === 1 ? " word" : " words");
+
+    var ok = checks();
+    var names = Object.keys(ok);
+    var done = names.filter(function (name) {
+      return ok[name];
+    }).length;
+    names.forEach(function (name) {
+      document.querySelector('[data-check="' + name + '"]').classList.toggle("is-ok", ok[name]);
+    });
+    byId("ready-count").textContent = done + " / " + names.length;
+    byId("ready-bar").style.width = (done / names.length) * 100 + "%";
+    byId("ready").classList.toggle("is-ready", done === names.length);
+
+    if (!messageBox.hidden) showMessage(problem());
+  }
+
+  // ----- Draft kept in this browser -----
+
+  function saveDraft() {
+    var draft = { topic: checked("topic").value, difficulty: difficulty() };
+    Object.keys(fields).forEach(function (key) {
+      draft[key] = fields[key].value;
+    });
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (error) {}
+  }
+
+  function restoreDraft() {
+    var draft;
+    try {
+      draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    } catch (error) {}
+    if (!draft) return;
+    Object.keys(fields).forEach(function (key) {
+      if (typeof draft[key] === "string") fields[key].value = draft[key];
+    });
+    ["topic", "difficulty"].forEach(function (name) {
+      var radios = form.querySelectorAll('input[name="' + name + '"]');
+      Array.prototype.forEach.call(radios, function (radio) {
+        if (radio.value === draft[name]) radio.checked = true;
+      });
+    });
+  }
+
+  form.addEventListener("input", function () {
+    refresh();
+    saveDraft();
+  });
+
+  // ----- Formatting toolbar -----
+
+  function wrapSelection(before, after, placeholder) {
+    var area = fields.answer;
+    var start = area.selectionStart;
+    var end = area.selectionEnd;
+    var chosen = area.value.slice(start, end) || placeholder;
+    if (start === 0) before = before.replace(/^\n+/, "");
+    area.setRangeText(before + chosen + after, start, end, "end");
+    area.selectionStart = start + before.length;
+    area.selectionEnd = start + before.length + chosen.length;
+    area.focus();
+    area.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  var formats = {
+    heading: ["\n\n## ", "\n", "Section title"],
+    bold: ["**", "**", "bold text"],
+    code: ["`", "`", "code"],
+    block: ["\n\n```\n", "\n```\n", "code here"],
+    list: ["\n- ", "", "list item"],
+    table: ["\n\n| ", " | Second column |\n|---|---|\n| value | value |\n", "First column"],
+  };
+
+  Array.prototype.forEach.call(form.querySelectorAll("[data-md]"), function (button) {
+    button.addEventListener("click", function () {
+      var format = formats[button.dataset.md];
+      wrapSelection(format[0], format[1], format[2]);
+    });
+  });
+
+  // ----- Preview / File tabs -----
+
+  var tabs = document.querySelectorAll(".tab");
+  Array.prototype.forEach.call(tabs, function (tab) {
+    tab.addEventListener("click", function () {
+      Array.prototype.forEach.call(tabs, function (other) {
+        other.classList.toggle("is-active", other === tab);
+      });
+      byId("c-look").hidden = tab.dataset.tab !== "look";
+      byId("c-file").hidden = tab.dataset.tab !== "file";
+    });
+  });
+
+  // ----- "Use the form" / "Use git" -----
+
+  var modes = document.querySelectorAll(".mode-btn");
+  Array.prototype.forEach.call(modes, function (button) {
+    button.addEventListener("click", function () {
+      Array.prototype.forEach.call(modes, function (other) {
+        other.classList.toggle("is-active", other === button);
+        other.setAttribute("aria-selected", other === button ? "true" : "false");
+      });
+      byId("mode-form").hidden = button.dataset.mode !== "form";
+      byId("mode-git").hidden = button.dataset.mode !== "git";
+    });
+  });
+
+  // ----- Copy buttons -----
+
+  function copyText(text) {
+    if (!navigator.clipboard) return Promise.resolve(false);
+    return navigator.clipboard.writeText(text).then(
+      function () {
+        return true;
+      },
+      function () {
+        return false;
+      }
+    );
+  }
+
+  function flash(button, copied) {
+    // Remember the real label once, so a second click cannot capture "Copied".
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    button.textContent = copied ? "Copied" : "Could not copy";
+    clearTimeout(button.flashTimer);
+    button.flashTimer = setTimeout(function () {
+      button.textContent = button.dataset.label;
+    }, 1600);
+  }
+
+  var copyButton = byId("c-copy");
+  copyButton.addEventListener("click", function () {
+    copyText(buildFile()).then(function (copied) {
+      flash(copyButton, copied);
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
+    button.addEventListener("click", function () {
+      copyText(byId(button.dataset.copy).textContent).then(function (copied) {
+        flash(button, copied);
+      });
+    });
+  });
+
+  // ----- Sending -----
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var message = problem();
+    showMessage(message);
+    if (message) return;
+
+    var base = form.dataset.repo + "/new/main?filename=" + encodeURIComponent(filePath());
+    var commit = "&message=" + encodeURIComponent("Add question: " + oneLine(fields.title));
+    var full = base + commit + "&value=" + encodeURIComponent(buildFile());
+
+    if (full.length <= MAX_URL) {
+      window.open(full, "_blank", "noopener");
+      showMessage("GitHub opened in a new tab with your file. Confirm it there to finish.");
+      return;
+    }
+    // Too long to carry in a link: copy it and let the contributor paste it.
+    // The tab is opened first, inside the click, or Safari blocks it as a pop-up.
+    window.open(base + commit, "_blank", "noopener");
+    // Say what to do straight away: a browser can take a while to allow or refuse the copy.
+    showMessage('Your answer is long. Use "Copy the file", then paste it into the GitHub editor that just opened.');
+    copyText(buildFile()).then(function (copied) {
+      if (copied) showMessage("Your answer is long, so the file was copied instead. Paste it into the GitHub editor that just opened.");
+    });
+  });
+
+  // Ctrl or Cmd + Enter sends from anywhere in the form.
+  form.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  byId("c-clear").addEventListener("click", function () {
+    if (!window.confirm("Clear everything you have typed?")) return;
+    form.reset();
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (error) {}
+    showMessage("");
+    refresh();
+  });
+
+  restoreDraft();
+  refresh();
+})();
