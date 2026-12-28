@@ -1,0 +1,29 @@
+name: Go live
+
+# The website is published from the branch `live`. This moves everything that
+# was approved in `main` over to `live`: every third day by itself, or at once
+# with the "Run workflow" button on the Actions page. See docs/netlify.md.
+on:
+  schedule:
+    - cron: "30 3 */3 * *" # 9:00 in India, on day 1, 4, 7 and so on of each month
+  workflow_dispatch:
+
+permissions:
+  contents: write # to move the branch
+
+concurrency:
+  group: go-live # never two at the same time
+
+jobs:
+  go-live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Without anything new this changes nothing, so nothing is published.
+      # It can only move `live` forward, never throw work away.
+      - name: Move live to main
+        run: git push origin HEAD:refs/heads/live

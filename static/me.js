@@ -166,12 +166,31 @@
     window.location.reload();
   });
 
-  fetch("/questions.json", { cache: "no-cache" })
-    .then(function (response) {
-      return response.json();
-    })
-    .catch(function () {
-      return [];
-    })
-    .then(render);
+  // ----- Calendar: one square per day for the last 26 weeks, a column per week -----
+  function paintDays() {
+    var box = byId("me-days");
+    var active = store.allDays();
+    var today = new Date();
+    today.setHours(12, 0, 0, 0);
+    var weekday = (today.getDay() + 6) % 7; // Monday is 0
+    var total = 25 * 7 + weekday + 1;
+    var count = 0;
+    box.textContent = "";
+    for (var back = total - 1; back >= 0; back--) {
+      var date = new Date(today);
+      date.setDate(date.getDate() - back);
+      var name = date.getFullYear() + "-" + ("0" + (date.getMonth() + 1)).slice(-2) + "-" + ("0" + date.getDate()).slice(-2);
+      var on = active.indexOf(name) !== -1;
+      if (on) count += 1;
+      var square = el("span", "cal-day" + (on ? " is-on" : "") + (back === 0 ? " is-today" : ""));
+      square.title = name + (on ? ": active" : "");
+      box.appendChild(square);
+    }
+    byId("me-days-text").textContent =
+      count === 0 ? "Mark a question and today lights up." : count + (count === 1 ? " active day" : " active days") + " in the last six months.";
+  }
+  paintDays();
+  document.addEventListener("devv:progress", paintDays);
+
+  store.loadQuestions().then(render);
 })();

@@ -1,0 +1,34 @@
+# Putting the site live on Netlify
+
+A guide for the owner of the site. It is free, and you do it once.
+
+## 1. Make the `live` branch
+
+On GitHub open **Actions**, choose **Go live**, and press **Run workflow**. This makes the branch `live`, which holds what readers see.
+
+## 2. Connect Netlify
+
+1. Sign up at https://app.netlify.com with your GitHub account, and turn on two-factor login.
+2. Choose **Add new project**, then **Import an existing project**, then GitHub. Give Netlify access to **this repository only**.
+3. As the branch to deploy, choose **`live`**, not `main`. This matters: with `main`, every approved question would be published at once.
+4. Leave the build settings as they are. They come from `netlify.toml`.
+5. Press Deploy. The first build takes a few minutes, because it compiles the Rust program.
+6. Under the project's domain settings, change the name to something like `deptofwhy`, if it is free.
+
+Then set `url` in `site.toml` to the address, without a slash at the end. That also makes the list of pages for search engines.
+
+## How it works afterwards
+
+1. You approve a question on GitHub. The live site does not change yet.
+2. Every third day at about 9:00 in India, everything approved goes live together.
+3. An important question can go at once: Actions, Go live, **Run workflow**. This works in a phone browser too.
+
+Your computer can be off. If a build fails, Netlify keeps showing the version before.
+
+## Good to know
+
+- **Free limits:** Netlify's free plan has 300 credits a month, and each publish costs 15. Every third day is about 10 publishes, or 150 credits. The rest is for visitors and for extra publishes. When the credits run out, the site pauses until the next month.
+- **Removing a bad question** on Netlify means deleting its file on GitHub, merging, and pressing Run workflow. `/admin/` on the site has a Delete link for every question. GitHub only lets you use it, not strangers.
+- **Hide now, the announcement and the question of the day** need the live part on Cloudflare. That is the next level, described in [go-live.md](go-live.md). Until then those controls stay hidden and everything else works.
+- GitHub pauses the schedule when a public repository has no activity for 60 days. You can switch it on again on the Actions page.
+- If a change to a file in `.github/workflows` ever makes Go live fail, move it by hand from a computer: `git fetch && git push origin origin/main:live`.

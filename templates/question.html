@@ -34,7 +34,8 @@
       <span class="answer-closed">Answer it yourself first, then <strong>reveal the answer</strong></span>
       <span class="answer-open">Answer</span>
     </summary>
-    <div class="prose">{{ q.answer_html|safe }}</div>
+    <nav class="outline" id="outline" aria-label="In this answer" hidden><strong>In this answer</strong></nav>
+    <div class="prose" id="answer-text">{{ q.answer_html|safe }}</div>
     <div class="mark">
       <span>How did it go?</span>
       <button class="mark-btn mark-done" type="button" data-mark="done">Got it</button>
@@ -61,6 +62,15 @@
   </details>
 
   <p class="q-foot">Written by <strong>{{ q.author }}</strong> · Found a mistake? <a href="{{ edit_url }}">Fix this answer</a></p>
+
+  {% if !related.is_empty() %}
+  <section class="related">
+    <h2>Read next</h2>
+    <div class="q-list">
+      {% for q in related %}{% include "row.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
   <nav class="pager" aria-label="More questions">
     {% if let Some(p) = prev %}<a class="pager-link" data-nav="prev" href="/{{ p.id }}/"><span>← Previous</span>{{ p.title }}</a>{% else %}<span></span>{% endif %}

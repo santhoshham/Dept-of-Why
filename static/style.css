@@ -1,15 +1,27 @@
 /* Dept of Why: all the styling lives in this one file. */
 
+/* Our own copies (licences in font-licences.txt). One file holds every weight. */
+@font-face { font-family: "Inter"; src: url("/font-inter.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/font-space-grotesk.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/font-jetbrains-mono.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+
+/* Each page fades in softly. (The browser's own @view-transition was tried: it
+   sometimes left the page a scrollbar too wide on phones.) */
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: page-in 0.2s ease; }
+  @keyframes page-in { from { opacity: 0.3; } }
+}
+
 :root {
-  /* Three colours only: black, white and orange. */
+  /* Three colours only: black, white and copper. */
   --bg: #0a0a0a;
   --surface: #131313;
   --surface-2: #1c1c1c;
   --border: #2a2a2a;
   --text: #f6f5f1;
   --muted: #a4a39e;
-  --brand: #ff6b1a;
-  --brand-2: #ffa94d;
+  --brand: #d4895c;
+  --brand-2: #e3a983;
   --on-brand: #0a0a0a;
   --accent: var(--brand);
   --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
@@ -27,8 +39,8 @@
   --border: #dfddd6;
   --text: #0f0f0f;
   --muted: #5f5e59;
-  --brand: #cf4307;
-  --brand-2: #f08a24;
+  --brand: #9a5228;
+  --brand-2: #c07646;
   --on-brand: #ffffff;
   --shadow: 0 18px 40px -26px rgba(20, 20, 20, 0.35);
 }
@@ -343,7 +355,7 @@ kbd {
 .q-row[hidden] { display: none; }
 
 .q-status { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); }
-/* Done is a filled orange dot, "to revise" is an orange ring. */
+/* Done is a filled copper dot, "to revise" is a copper ring. */
 .q-row.is-done .q-status { background: var(--brand); border-color: var(--brand); }
 .q-row.is-revise .q-status { border-color: var(--brand); }
 .q-row.is-done .q-title, .q-row.is-seen .q-title { color: var(--muted); }
@@ -559,7 +571,7 @@ kbd {
 
 .keys { margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 2; }
 
-/* Orange dots that fly out of the "Got it" button. */
+/* Copper dots that fly out of the "Got it" button. */
 .burst {
   position: fixed;
   z-index: 60;
@@ -972,6 +984,56 @@ main:focus { outline: none; }
 .why dt { color: var(--brand); font-family: var(--font-mono); font-size: 12px; }
 .why dd { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 .c-hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Live announcement ---------- */
+
+.announce { margin: 0; padding: 10px 20px; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 15px; text-align: center; overflow-wrap: anywhere; }
+.announce[hidden] { display: none; }
+
+/* ---------- Continue, outline, read next, calendar ---------- */
+
+.continue { margin-top: 48px; }
+.continue-card { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 20px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+.continue-card:hover { border-color: var(--brand); text-decoration: none; }
+.continue-card strong { flex: 1 1 280px; font-family: var(--font-head); font-size: 18px; font-weight: 500; }
+.continue-label { color: var(--muted); font-size: 14px; }
+.continue-go { color: var(--brand); font-weight: 600; }
+
+.outline { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 20px 24px 0; font-size: 14px; }
+.outline[hidden] { display: none; }
+.outline strong { flex-basis: 100%; }
+.outline a { padding: 4px 0; }
+#answer-text h2 { scroll-margin-top: 84px; }
+
+.related { margin-top: 40px; }
+.related h2 { margin-bottom: 14px; font-size: 22px; }
+
+.cal-text { margin: 0 0 14px; color: var(--muted); }
+.cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 3px; max-width: 620px; }
+.cal-day { aspect-ratio: 1; border-radius: 3px; background: var(--surface-2); }
+.cal-day.is-on { background: var(--brand); }
+.cal-day.is-today { box-shadow: 0 0 0 2px var(--muted); }
+
+/* ---------- Admin ---------- */
+
+.admin-help { max-width: 68ch; margin: 12px 0; color: var(--muted); font-size: 14px; }
+.admin-filter { max-width: 420px; margin-top: 20px; }
+.admin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.admin-row:last-child { border-bottom: 0; }
+.admin-row[hidden] { display: none; }
+.admin-row.is-hidden { box-shadow: inset 4px 0 0 var(--brand); }
+.admin-row.is-hidden .admin-title a { color: var(--muted); text-decoration: line-through; }
+.admin-live { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+.admin-live[hidden] { display: none; }
+.admin-live form { align-content: start; justify-items: start; }
+.admin-log { max-height: 220px; overflow-y: auto; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.admin-log li { padding: 8px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.admin-log time { display: block; color: var(--muted); font-size: 13px; }
+.admin-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.admin-check[hidden], .admin-row .btn[hidden] { display: none; }
+.admin-title { flex: 1 1 280px; min-width: 0; }
+.admin-title a { color: var(--text); font-weight: 500; }
+.admin-title span { display: block; color: var(--muted); font-size: 13px; }
 
 /* ---------- Small shared pieces ---------- */
 

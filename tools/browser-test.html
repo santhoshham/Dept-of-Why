@@ -62,7 +62,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       check("home: dots glow near the mouse", await waitFor(() => picture() !== still));
       dots = 0;
       move(340, 260);
-      await waitFor(() => dots > 0);
+      await new Promise((r) => f.contentWindow.requestAnimationFrame(r)); // the page asked for this frame first
       check("home: moving the mouse redraws only a small area", dots > 0 && dots < 1000, dots);
       hero.dispatchEvent(new f.contentWindow.PointerEvent("pointerleave"));
       check("home: no trail is left behind", await waitFor(() => picture() === still));
@@ -373,7 +373,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     // ---------- every screen size: nothing sticks out sideways, and the hero fills monitors ----------
     {
       const SIZES = [[320, 568], [360, 740], [390, 844], [568, 320], [768, 1024], [820, 1180], [1024, 768], [1280, 650], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160]];
-      for (const url of ["/", "/os/", "/os/race-condition/", "/about/", "/contribute/", "/me/", "/tag/threads/", "/404.html"]) {
+      for (const url of ["/", "/os/", "/os/race-condition/", "/about/", "/contribute/", "/me/", "/admin/", "/tag/threads/", "/404.html"]) {
         d = await load(url);
         const bad = [];
         for (const [wide, high] of SIZES) {
@@ -618,6 +618,36 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     d.getElementById("me-reset").click();
     await reloaded;
     check("reset: everything removed", ["progress", "notes", "saved", "days", "history"].every((k) => localStorage.getItem("devv:" + k) === null));
+
+    // admin page
+    d = await load("/admin/");
+    const adminRows = Array.from(d.querySelectorAll(".admin-row"));
+    check("admin: every question can be deleted on GitHub", adminRows.length === TOTAL && adminRows.every((r) => /^https:\/\/github\.com\/[^/]+\/[^/]+\/delete\/main\/content\/[a-z0-9-]+\/[a-z0-9-]+\.md$/.test(r.querySelector("[data-delete]").href)), adminRows.length);
+    type(d.getElementById("admin-filter"), "JAVA string");
+    const adminShown = adminRows.filter((r) => !r.hidden);
+    check("admin: the filter narrows the list", adminShown.length > 0 && adminShown.length < TOTAL && adminShown.every((r) => /java/i.test(r.dataset.find) && /string/i.test(r.dataset.find)) && d.getElementById("admin-count").textContent.startsWith(adminShown.length + " question"));
+    type(d.getElementById("admin-filter"), "");
+    check("admin: clearing the filter shows everything", adminRows.every((r) => !r.hidden));
+    check("admin: search engines are told to skip it", !!d.querySelector('meta[name="robots"][content="noindex"]'));
+
+    // continue, outline, read next, calendar
+    localStorage.clear();
+    d = await load("/");
+    await sleep(300);
+    check("continue: hidden for a new visitor", d.getElementById("continue").hidden);
+    d = await load("/dsa/why-arrays-start-at-zero/");
+    const heads = d.querySelectorAll("#answer-text > h2");
+    const links = d.querySelectorAll("#outline a");
+    check("outline: one link per heading, each leading somewhere", links.length === heads.length && links.length > 2 && Array.from(links).every((a) => d.querySelector(a.getAttribute("href"))));
+    check("read next: three other questions", d.querySelectorAll(".related .q-row").length === 3 && !d.querySelector('.related [data-id="dsa/why-arrays-start-at-zero"]'));
+    d = await load("/");
+    check("continue: shows the last question opened", await waitFor(() => !d.getElementById("continue").hidden) && d.getElementById("continue-link").getAttribute("href") === "/dsa/why-arrays-start-at-zero/");
+    f.contentWindow.Devv.setStatus("dsa/why-arrays-start-at-zero", "done");
+    check("continue: goes away once it is done", await waitFor(() => d.getElementById("continue").hidden));
+    d = await load("/me/");
+    const squares = d.querySelectorAll("#me-days .cal-day");
+    check("calendar: up to 26 weeks, today is lit", squares.length > 175 && squares.length <= 182 && squares[squares.length - 1].classList.contains("is-on") && d.querySelectorAll(".cal-day.is-on").length === 1);
+    check("fonts: come from our own site", Array.from(await d.fonts.load("16px Inter")).length === 1 && !/googleapis|gstatic/.test(d.documentElement.innerHTML));
 
     // not found page
     const nf = await fetch("/404.html");

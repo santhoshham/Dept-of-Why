@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Admin · {{ site.title }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="topic-head">
+  <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="crumb" href="/">← Home</a>
+    <p class="eyebrow">For the site owner</p>
+    <h1>Admin</h1>
+    <p class="lead" id="admin-status" role="status">Connecting to the live site.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="admin-live" id="admin-live" hidden>
+    <form class="field" id="admin-announce">
+      <label for="announce-text">Announcement on every page</label>
+      <input id="announce-text" type="text" maxlength="200" autocomplete="off" placeholder="Empty means no announcement">
+      <button class="btn btn-small" type="submit">Save announcement</button>
+    </form>
+    <form class="field" id="admin-pin">
+      <label for="pin-id">Question of the day</label>
+      <select id="pin-id">
+        <option value="">Choose automatically</option>
+        {% for t in site.topics %}<optgroup label="{{ t.name }}">{% for q in t.questions %}<option value="{{ q.id }}">{{ q.title }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+      <button class="btn btn-small" type="submit">Save question</button>
+    </form>
+    <div>
+      <h2 class="section-title section-title-small">Recent actions</h2>
+      <ul class="admin-log" id="admin-log"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title section-title-small">Questions</h2>
+  <p class="admin-help"><strong>Delete for good</strong> opens GitHub, which only lets the owner in: commit the change, then merge the pull request. The question leaves with the next update.<span id="admin-hide-help" hidden> <strong>Hide now</strong> takes it off the site in about 30 seconds, and you can restore it.</span></p>
+  <div class="field admin-filter">
+    <label for="admin-filter">Find a question</label>
+    <input id="admin-filter" type="text" autocomplete="off" placeholder="Title, topic or author">
+  </div>
+  <label class="admin-check" id="admin-only" hidden><input id="admin-only-hidden" type="checkbox"> Only hidden questions</label>
+  <p class="admin-help" id="admin-count" role="status">{{ site.total_questions() }} questions</p>
+  <div class="q-list" id="admin-list">
+    {% for t in site.topics %}{% for q in t.questions %}
+    <div class="admin-row" data-id="{{ q.id }}" data-find="{{ q.title }} {{ t.name }} {{ q.author }}">
+      <div class="admin-title"><a href="/{{ q.id }}/">{{ q.title }}</a><span>{{ t.name }} · by {{ q.author }}</span><span class="admin-reason"></span></div>
+      <button class="btn btn-small" type="button" data-hide hidden>Hide now</button>
+      <a class="btn btn-small btn-ghost" href="{{ site.repo }}/edit/main/{{ q.source_path }}" aria-label="Edit {{ q.title }}">Edit</a>
+      <a class="btn btn-small btn-ghost" href="{{ site.repo }}/commits/main/{{ q.source_path }}" aria-label="History of {{ q.title }}">History</a>
+      <a class="btn btn-small btn-ghost" data-delete href="{{ site.repo }}/delete/main/{{ q.source_path }}" aria-label="Delete {{ q.title }} for good">Delete for good</a>
+    </div>
+    {% endfor %}{% endfor %}
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="section-title section-title-small">On GitHub</h2>
+  <div class="note-list">
+    <a class="note-card" href="{{ site.repo }}/pulls"><strong>Waiting for approval</strong><p>New questions and changes. Merge to publish, close to refuse.</p></a>
+    <a class="note-card" href="{{ site.repo }}/issues"><strong>Suggestions</strong><p>Questions people asked for. Answer, close or delete.</p></a>
+    <a class="note-card" href="{{ site.repo }}/pulls?q=is%3Apr+is%3Amerged"><strong>Undo a change</strong><p>Open a merged change and choose Revert.</p></a>
+    <a class="note-card" href="{{ site.repo }}/edit/main/site.toml"><strong>Site settings</strong><p>Title, tagline and the About page.</p></a>
+    <a class="note-card" href="{{ site.repo }}/tree/main/content"><strong>Topics</strong><p>The folders behind the topics on the site.</p></a>
+    <a class="note-card" href="{{ site.repo }}/settings/access"><strong>People</strong><p>Who else has access. Only admins can open this.</p></a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/admin.js?v={{ site.version }}" defer></script>{% endblock %}

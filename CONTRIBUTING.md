@@ -1,6 +1,6 @@
 # Contributing a question
 
-Anyone can add a question. Every question is one Markdown file, and it goes live after a maintainer approves it.
+Anyone can add a question. Every question is one Markdown file, and once a maintainer approves it, it goes live with the next update (about every three days).
 
 ## The quick way: the form on the site
 

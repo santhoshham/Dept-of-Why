@@ -12,7 +12,7 @@
       <a class="btn btn-ghost" href="/contribute/">Add a question</a>
     </div>
     <dl class="stats">
-      <div><dt>{{ site.total_questions() }}</dt><dd>questions</dd></div>
+      <div><dt data-total="{{ site.total_questions() }}">{{ site.total_questions() }}</dt><dd>questions</dd></div>
       <div><dt>{{ site.topics.len() }}</dt><dd>topics</dd></div>
     </dl>
     </div>
@@ -27,6 +27,14 @@
       </div>
     </aside>
   </div>
+</section>
+
+<section class="wrap continue" id="continue" hidden>
+  <a class="continue-card" id="continue-link" href="/">
+    <span class="continue-label">Continue where you left off</span>
+    <strong id="continue-title"></strong>
+    <span class="continue-go">Open →</span>
+  </a>
 </section>
 
 <section class="wrap steps">
@@ -63,7 +71,7 @@
   <div class="cta">
     <div>
       <h2>Know a good question that is missing?</h2>
-      <p>Send it in, with or without an answer. It goes live once it is reviewed.</p>
+      <p>Send it in, with or without an answer. Once reviewed, it goes live with the next update.</p>
     </div>
     <a class="btn" href="/contribute/">Add a question</a>
   </div>

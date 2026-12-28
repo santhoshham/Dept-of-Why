@@ -1,20 +1,5 @@
 # Tells Netlify how to build the site and which folder to publish.
+# The security headers are in static/_headers, which Netlify reads by itself.
 [build]
-  command = "cargo run --release -- build"
+  command = "cargo run --release --locked -- build"
   publish = "dist"
-
-# Security headers sent with every page.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    # Browsers must not guess file types.
-    X-Content-Type-Options = "nosniff"
-    # Other sites may not show this site inside a frame (stops clickjacking).
-    X-Frame-Options = "DENY"
-    Content-Security-Policy = "frame-ancestors 'none'"
-    # Outside sites only learn the site address, never the page a visitor came from.
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    # Only this site may ask for the microphone (to speak an answer); the rest is never needed.
-    Permissions-Policy = "camera=(), microphone=(self), geolocation=(), payment=()"
-    # Always use HTTPS.
-    Strict-Transport-Security = "max-age=31536000"

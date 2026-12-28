@@ -1,0 +1,22 @@
+// The public site on Cloudflare: the pages in dist/, plus the small program in worker/site.mjs.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dept-of-why",
+  "main": "worker/site.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Only question pages, /api/ and /admin run the program. Styles, scripts and
+    // the home page are sent directly, which is free and has no daily limit.
+    "run_worker_first": ["/*/*", "/admin"]
+  },
+  // Where /admin on the public site leads. Fill it in after step 4 of docs/go-live.md.
+  "vars": { "ADMIN_URL": "" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dept-of-why", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ]
+}
