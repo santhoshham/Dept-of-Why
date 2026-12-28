@@ -10,7 +10,7 @@ repo = "https://github.com/santhoshham/Dept-of-Why"
 # The founder: on the About page, and by name at the bottom of every page.
 [creator]
 name = "Santhosh A M"
-role = "Software Engineer at Juspay"
+role = "Works at Juspay"
 github = "santhoshham"
 
 # The story on the About page, one entry per paragraph.
