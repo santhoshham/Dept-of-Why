@@ -1,5 +1,6 @@
 # Tells Netlify how to build the site and which folder to publish.
 # The security headers are in static/_headers, which Netlify reads by itself.
 [build]
-  command = "cargo run --release --locked -- build"
+  # Netlify has the Rust installer, but no Rust version chosen, so choose one first.
+  command = "rustup toolchain install stable --profile minimal --no-self-update && cargo +stable run --release --locked -- build"
   publish = "dist"
