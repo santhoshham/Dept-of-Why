@@ -5,12 +5,12 @@ tagline = "Technical questions and internals, explained in detail. Free for stud
 repo = "https://github.com/santhoshham/Dept-of-Why"
 # The public address of the site, without a slash at the end. Set it once the
 # site is live: the build then also writes sitemap.xml and robots.txt.
-# url = "https://example.com"
+url = "https://deptofwhy.netlify.app"
 
 # The founder: on the About page, and by name at the bottom of every page.
 [creator]
 name = "Santhosh A M"
-role = "Software Engineer at Juspay"
+role = "Works at Juspay"
 github = "santhoshham"
 
 # The story on the About page, one entry per paragraph.
