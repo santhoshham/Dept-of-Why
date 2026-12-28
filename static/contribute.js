@@ -124,7 +124,7 @@
   function newTopicExists() {
     // Also true for the names the site keeps for its own pages.
     var slug = slugify(fields.topicName.value);
-    return isNewTopic() && (topicValues.indexOf(slug) !== -1 || ["about", "contribute", "interview", "me", "tag"].indexOf(slug) !== -1);
+    return isNewTopic() && (topicValues.indexOf(slug) !== -1 || ["about", "admin", "api", "contribute", "interview", "me", "tag"].indexOf(slug) !== -1);
   }
 
   // The site's own check refuses the same things: too short, or the same line twice.

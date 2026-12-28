@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>live e2e</title>
+<!-- Checks what a reader sees after the owner hides a question. tools/test.sh
+     puts a made-up answer at /api/state, so no Cloudflare program is needed. -->
+<pre id="out"></pre>
+<iframe id="f" style="width:1280px;height:900px;border:0"></iframe>
+<script>
+const out = document.getElementById("out"), f = document.getElementById("f");
+let n = 0;
+const check = (name, ok, extra) => { out.textContent += (ok ? "PASS " : "FAIL ") + name + (!ok && extra !== undefined ? " :: " + extra : "") + "\n"; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const load = (url) => new Promise((r) => { f.onload = () => setTimeout(() => r(f.contentDocument), 700); f.src = url + "?t=" + ++n; });
+(async () => {
+  try {
+    localStorage.clear();
+    const state = await (await fetch("/api/state")).json();
+    const all = await (await fetch("/questions.json")).json();
+    const id = state.hidden[0], q = all.find((one) => one.id === id), left = all.length - 1;
+    const gone = (d) => !d.querySelector('.q-row[data-id="' + id + '"], .pager-link[href="/' + id + '/"]');
+    const topic = id.split("/")[0], inTopic = all.filter((one) => one.id.startsWith(topic + "/")).length;
+
+    localStorage.setItem("devv:seen", JSON.stringify([id]));
+    localStorage.setItem("devv:progress", JSON.stringify({ [id]: "revise" }));
+    let d = await load("/");
+    check("home: hidden question is gone", gone(d));
+    check("home: it is not offered to continue", d.getElementById("continue").hidden);
+    check("home: topic card counts one less", d.querySelector('[data-topic="' + topic + '"] .progress-label').textContent === inTopic - 1 + " questions");
+    check("home: announcement is shown as plain text", !d.getElementById("announce").hidden && d.getElementById("announce").textContent === state.announcement && !d.querySelector("#announce *"));
+    const pinned = all.find((one) => one.id === state.pinned);
+    await sleep(pinned.title.length * 30 + 1500);
+    check("home: pinned question of the day", d.getElementById("try-title").textContent === pinned.title, d.getElementById("try-title").textContent);
+    check("home: total counts one less", d.querySelector("[data-total]").textContent === String(left), d.querySelector("[data-total]").textContent);
+    check("nav: total counts one less", d.getElementById("nav-progress").textContent.includes("/ " + left + " "));
+    d.getElementById("search-open").click();
+    const box = d.getElementById("palette-input");
+    box.value = q.title; box.dispatchEvent(new Event("input", { bubbles: true }));
+    await sleep(200);
+    check("search: hidden question is not found", !d.querySelector('.palette-item[href="/' + id + '/"]'));
+    d = await load("/" + topic + "/");
+    check("topic page: hidden question is gone", gone(d) && d.querySelectorAll(".q-row").length === inTopic - 1);
+    d = await load("/tag/" + q.tags[0] + "/");
+    check("tag page: hidden question is gone", gone(d));
+    const html = await (await fetch("/" + topic + "/")).text();
+    const order = Array.from(new DOMParser().parseFromString(html, "text/html").querySelectorAll(".q-row")).map((r) => r.dataset.id);
+    const near = order[order.indexOf(id) - 1] || order[order.indexOf(id) + 1];
+    d = await load("/" + near + "/");
+    check("neighbour page: no link to it", gone(d));
+    d = await load("/me/");
+    check("my progress: hidden question is not listed", !d.querySelector('#me-revise a[href="/' + id + '/"]') && d.querySelectorAll("#me-tiles .tile").length === 5);
+  } catch (e) {
+    check("harness crashed", false, e && e.stack);
+  }
+  out.textContent += "DONE\n";
+})();
+</script>

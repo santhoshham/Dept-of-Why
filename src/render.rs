@@ -39,6 +39,7 @@ struct QuestionPage<'a> {
     q: &'a Question,
     prev: Option<&'a Question>,
     next: Option<&'a Question>,
+    related: Vec<&'a Question>,
     edit_url: String,
 }
 
@@ -70,6 +71,14 @@ struct AboutPage<'a> {
 #[derive(Template)]
 #[template(path = "me.html")]
 struct MePage<'a> {
+    site: &'a Site,
+}
+
+/// The owner's page. It grants nothing itself: its links lead to GitHub, and its
+/// live buttons only work on Cloudflare, where the page is behind a login.
+#[derive(Template)]
+#[template(path = "admin.html")]
+struct AdminPage<'a> {
     site: &'a Site,
 }
 
@@ -115,8 +124,9 @@ pub fn build(site: &Site, root: &Path) -> Result<usize> {
     let about = AboutPage { site, contributors: site.contributors(), whys };
     write_page(&dist.join("about").join("index.html"), &about.render()?)?;
     write_page(&dist.join("me").join("index.html"), &MePage { site }.render()?)?;
+    write_page(&dist.join("admin").join("index.html"), &AdminPage { site }.render()?)?;
     write_page(&dist.join("404.html"), &NotFoundPage { site }.render()?)?;
-    pages += 4;
+    pages += 5;
 
     for topic in &site.topics {
         let topic_dir = dist.join(&topic.slug);
@@ -130,6 +140,7 @@ pub fn build(site: &Site, root: &Path) -> Result<usize> {
                 q,
                 prev: position.checked_sub(1).and_then(|i| topic.questions.get(i)),
                 next: topic.questions.get(position + 1),
+                related: site.related(q),
                 edit_url: format!("{}/edit/main/{}", site.repo, q.source_path),
             };
             write_page(&dist.join(&q.id).join("index.html"), &page.render()?)?;

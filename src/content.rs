@@ -15,7 +15,7 @@ use std::{
 };
 
 /// Folder names a topic cannot use, because the site has pages at those addresses.
-const RESERVED: [&str; 5] = ["about", "contribute", "interview", "me", "tag"];
+const RESERVED: [&str; 7] = ["about", "admin", "api", "contribute", "interview", "me", "tag"];
 
 /// No content file needs to be bigger than this.
 const MAX_FILE_BYTES: u64 = 200 * 1024;
@@ -144,6 +144,22 @@ impl Site {
         }
         tags.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then_with(|| a.0.cmp(&b.0)));
         tags
+    }
+
+    /// Up to three questions to read next: those sharing the most tags, with
+    /// questions from the same topic first when the number is equal.
+    pub fn related(&self, to: &Question) -> Vec<&Question> {
+        let topic = |q: &Question| q.id.split('/').next().map(str::to_string);
+        let mut found: Vec<(usize, bool, &Question)> = self
+            .topics
+            .iter()
+            .flat_map(|topic| &topic.questions)
+            .filter(|q| q.id != to.id)
+            .map(|q| (q.tags.iter().filter(|tag| to.tags.contains(tag)).count(), topic(q) == topic(to), q))
+            .filter(|(shared, _, _)| *shared > 0)
+            .collect();
+        found.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+        found.into_iter().take(3).map(|(_, _, q)| q).collect()
     }
 
     /// Everyone who wrote a question, with how many, most first.

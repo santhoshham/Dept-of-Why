@@ -33,6 +33,20 @@ python3 -m http.server 4173 --directory dist
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: one Markdown file in `content/<topic>/`, opened as a pull request. An automatic check validates it, and a maintainer approves it.
 
+## The live part
+
+The site is published on Netlify as plain files: [docs/netlify.md](docs/netlify.md).
+
+An optional live part lets the owner hide a question, post an announcement and choose the question of the day without a rebuild. It is ready but not switched on, and runs on Cloudflare: a small program for the public site, and a separate admin panel behind a login. Everything else is plain files, and new questions still arrive as pull requests.
+
+```sh
+npm install       # once
+npm run dev       # the site on port 8787, the admin panel at /admin
+npm test          # tests of the two programs
+```
+
+[docs/go-live.md](docs/go-live.md) explains how it works and how to move to it.
+
 ## How it is laid out
 
 | Path | What it holds |
@@ -43,7 +57,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short: one Markdown file in `content/
 | `src/` | The generator: `content.rs` reads and validates, `render.rs` writes the pages. |
 | `templates/` | Page templates. |
 | `static/` | Styles and scripts, copied into the site as they are. |
-| `netlify.toml` | Build command and security headers for Netlify. |
+| `netlify.toml` | Build command for Netlify. |
+| `static/_headers` | Security headers sent with every page. |
+| `worker/` | The two Cloudflare programs, the database tables and their tests. |
+| `wrangler.jsonc`, `wrangler.admin.jsonc` | Cloudflare settings for the site and the admin panel. |
 
 ## Settings worth knowing
 

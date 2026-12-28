@@ -37,3 +37,8 @@ jobs:
         run: cargo run --locked -- check
       - name: Make sure the site builds
         run: cargo run --locked -- build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test the Cloudflare programs
+        run: npm ci && npm test

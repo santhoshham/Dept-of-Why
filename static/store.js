@@ -1,7 +1,7 @@
 // Everything the site remembers about a visitor lives here, in their browser
 // only: progress, visited questions, notes, saved questions, active days, and
 // the history of the mock interview (removed for now; old data and backups are kept).
-// There is no account and nothing is sent anywhere.
+// There is no account, and nothing about the visitor is sent anywhere.
 //
 // Every value is passed through a "clean" function when it is read, so damaged
 // storage or a hand-edited backup file can never put unexpected data on a page.
@@ -261,6 +261,47 @@ window.Devv = (function () {
       });
   }
 
+  // ----- What the owner changed since the site was built -----
+  // Hidden questions, an announcement and a pinned question. Asked for once per
+  // page. Without the live program (a plain file server) there is nothing.
+  var live = null;
+  function liveState() {
+    if (!live) {
+      live = fetch("/api/state")
+        .then(function (response) {
+          return response.ok ? response.json() : {};
+        })
+        .catch(function () {
+          return {};
+        })
+        .then(function (raw) {
+          var state = isObject(raw) ? raw : {};
+          return {
+            hidden: cleanList(state.hidden, ID, ENTRY_LIMIT),
+            announcement: typeof state.announcement === "string" ? state.announcement.slice(0, 200) : "",
+            pinned: typeof state.pinned === "string" && ID.test(state.pinned) ? state.pinned : "",
+          };
+        });
+    }
+    return live;
+  }
+
+  // The list of every question that is not hidden.
+  function loadQuestions() {
+    var list = fetch("/questions.json", { cache: "no-cache" })
+      .then(function (response) {
+        return response.json();
+      })
+      .catch(function () {
+        return [];
+      });
+    return Promise.all([list, liveState()]).then(function (both) {
+      return both[0].filter(function (q) {
+        return both[1].hidden.indexOf(q.id) === -1;
+      });
+    });
+  }
+
   // Turns the share of key points covered into a grade.
   function gradeFor(share) {
     return share >= 0.75 ? "strong" : share >= 0.4 ? "partial" : "missed";
@@ -269,6 +310,8 @@ window.Devv = (function () {
   return {
     checkAnswer: checkAnswer,
     gradeFor: gradeFor,
+    liveState: liveState,
+    loadQuestions: loadQuestions,
     isId: function (id) {
       return typeof id === "string" && ID.test(id);
     },
@@ -343,6 +386,9 @@ window.Devv = (function () {
     // ----- streak and interview history -----
     touchToday: touchToday,
     streak: streak,
+    allDays: function () {
+      return days.slice();
+    },
     history: function () {
       return history.slice();
     },
