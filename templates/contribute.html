@@ -8,11 +8,7 @@
     <p class="eyebrow">Open to everyone</p>
     <h1>Teach what you <span class="grad">just learned.</span></h1>
     <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
-    <dl class="stats">
-      <div><dt>{{ site.total_questions() }}</dt><dd>questions so far</dd></div>
-      <div><dt>{{ contributors }}</dt><dd>contributors</dd></div>
-      <div><dt>{{ site.topics.len() }}</dt><dd>topics</dd></div>
-    </dl>
+    <p class="c-need">No git, no fork. Only a free GitHub account.</p>
     <div class="mode" role="tablist" aria-label="How do you want to contribute?">
       <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="form">Use the form</button>
       <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="git">Use git <span class="optional">for developers</span></button>
@@ -22,7 +18,7 @@
 
 <section class="wrap contribute" id="mode-form">
   <form class="c-form" id="c-form" data-repo="{{ site.repo }}" novalidate>
-    <div class="c-step">
+    <div class="c-step" data-step="topic">
       <h2><span class="step-n">01</span>Where does it belong?</h2>
       <div class="topic-chips" role="radiogroup" aria-label="Topic">
         {% for t in site.topics %}<label class="pick"><input type="radio" name="topic" value="{{ t.slug }}"{% if loop.first %} checked{% endif %}><span>{{ t.name }}</span></label>{% endfor %}
@@ -40,7 +36,7 @@
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="title question">
       <h2><span class="step-n">02</span>The question</h2>
       <div class="field">
         <label for="c-title">Title</label>
@@ -56,7 +52,7 @@
           </div>
         </fieldset>
         <div class="field">
-          <label for="c-tags">Tags <span class="optional">optional, comma separated</span></label>
+          <label for="c-tags">Tags <span class="optional">optional, up to 8, with commas</span></label>
           <input id="c-tags" type="text" placeholder="collections, hashing">
         </div>
       </div>
@@ -66,16 +62,17 @@
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="answer">
       <h2><span class="step-n">03</span>The answer</h2>
+      <p class="c-hint">Start with the short answer. Then the problem it solves, how it works with one real example, and a common mistake.</p>
       <div class="editor">
         <div class="toolbar" role="toolbar" aria-label="Formatting">
-          <button type="button" data-md="heading" title="Section heading">## heading</button>
-          <button type="button" data-md="bold" title="Bold">**bold**</button>
-          <button type="button" data-md="code" title="Inline code">`code`</button>
-          <button type="button" data-md="block" title="Code block">``` block</button>
-          <button type="button" data-md="list" title="List item">- list</button>
-          <button type="button" data-md="table" title="Table">| table</button>
+          <button type="button" data-md="heading" title="Section heading">Heading</button>
+          <button type="button" data-md="bold" title="Bold"><b>Bold</b></button>
+          <button type="button" data-md="code" title="Inline code">Code</button>
+          <button type="button" data-md="block" title="Code block">Code block</button>
+          <button type="button" data-md="list" title="List item">List</button>
+          <button type="button" data-md="table" title="Table">Table</button>
           <span class="count" id="c-count">0 words</span>
         </div>
         <textarea id="c-answer" rows="13" aria-label="The answer" placeholder="**Short answer:** two or three sentences that answer the question directly.
@@ -94,28 +91,28 @@ What people usually get wrong, and why.
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="why">
       <h2><span class="step-n">04</span>Why this question?</h2>
-      <p class="c-hint">No question goes up without a reason. One sentence each. If this is hard to fill in, the question may need to be sharper, or it may already be covered by another one.</p>
+      <p class="c-hint">One short line each, and all four different. This is what tells a good question from one the site already has.</p>
       <div class="field">
-        <label for="c-why-reason">Why does this question need to exist?</label>
-        <input id="c-why-reason" type="text" maxlength="300" placeholder="People know the rule but not the problem it solves.">
+        <div class="label-row"><label for="c-why-reason">Why does this question need to exist?</label><span class="why-state" id="c-why-reason-state"></span></div>
+        <textarea id="c-why-reason" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-reason-state" placeholder="People know the rule but not the problem it solves."></textarea>
       </div>
       <div class="field">
-        <label for="c-why-satisfies">What does it cover in this topic?</label>
-        <input id="c-why-satisfies" type="text" maxlength="300" placeholder="Knowing when memory can be given back.">
+        <div class="label-row"><label for="c-why-satisfies">What does it cover in this topic?</label><span class="why-state" id="c-why-satisfies-state"></span></div>
+        <textarea id="c-why-satisfies" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-satisfies-state" placeholder="Knowing when memory can be given back."></textarea>
       </div>
       <div class="field">
-        <label for="c-why-adds">What can the reader do afterwards?</label>
-        <input id="c-why-adds" type="text" maxlength="300" placeholder="They can explain a crash instead of guessing.">
+        <div class="label-row"><label for="c-why-adds">What can the reader do afterwards?</label><span class="why-state" id="c-why-adds-state"></span></div>
+        <textarea id="c-why-adds" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-adds-state" placeholder="They can explain a crash instead of guessing."></textarea>
       </div>
       <div class="field">
-        <label for="c-why-importance">What would be missing without it?</label>
-        <input id="c-why-importance" type="text" maxlength="300" placeholder="The other questions would assume something nobody explained.">
+        <div class="label-row"><label for="c-why-importance">What would be missing without it?</label><span class="why-state" id="c-why-importance-state"></span></div>
+        <textarea id="c-why-importance" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-importance-state" placeholder="The other questions would assume something nobody explained."></textarea>
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="author">
       <h2><span class="step-n">05</span>Your credit</h2>
       <div class="field">
         <label for="c-author">Your name or GitHub username</label>
@@ -160,12 +157,12 @@ What people usually get wrong, and why.
       <div class="ready-top"><span>Ready to send</span><span id="ready-count">0 / 6</span></div>
       <div class="progress"><span class="progress-bar" id="ready-bar"></span></div>
       <ul class="ready-list">
-        <li data-check="topic">Topic chosen</li>
-        <li data-check="title">Question title</li>
-        <li data-check="question">Question written</li>
-        <li data-check="answer">Answer written</li>
-        <li data-check="why">Why it matters</li>
-        <li data-check="author">Your name</li>
+        <li data-check="topic"><button type="button">Topic chosen</button></li>
+        <li data-check="title"><button type="button">Question title</button></li>
+        <li data-check="question"><button type="button">Question written</button></li>
+        <li data-check="answer"><button type="button">Answer written</button></li>
+        <li data-check="why"><button type="button">Why it matters</button></li>
+        <li data-check="author"><button type="button">Your name</button></li>
       </ul>
     </div>
   </aside>

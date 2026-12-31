@@ -7,6 +7,7 @@
 
   var DRAFT_KEY = "devv:draft";
   var NEW_TOPIC = "__new";
+  var WHY_MIN = 10; // shortest "Why this question?" line, the same as in src/content.rs
   var MAX_URL = 7000; // longer than this and the file is copied instead of sent in the link
 
   function byId(id) {
@@ -99,7 +100,7 @@
 
   // JSON.stringify produces a quoted, escaped string that is also valid TOML.
   function buildFile() {
-    var tags = fields.tags.value.split(",").map(slugify).filter(Boolean);
+    var tags = tagList();
     var lines = [
       "+++",
       "title = " + JSON.stringify(oneLine(fields.title)),
@@ -128,22 +129,35 @@
     return isNewTopic() && (topicValues.indexOf(slug) !== -1 || ["about", "admin", "api", "contribute", "interview", "me", "tag"].indexOf(slug) !== -1);
   }
 
-  // The site's own check refuses the same things: too short, or the same line twice.
-  function whyProblem() {
+  // Lower case, without punctuation: how the site's own check compares two lines.
+  function plain(text) {
+    return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  // For each "Why this question?" line: how many characters are missing, and
+  // whether it repeats an earlier line. The site's own check refuses the same things.
+  function whyLines() {
     var texts = WHY.map(function (part) {
       return oneLine(fields[part[1]]);
     });
-    if (
-      texts.some(function (text) {
-        return text.length < 20;
-      })
-    ) {
-      return "Answer all four \"Why this question?\" lines, with at least 20 characters each.";
-    }
-    var different = texts.filter(function (text, position) {
-      return texts.map(function (t) { return t.toLowerCase(); }).indexOf(text.toLowerCase()) === position;
+    return WHY.map(function (part, position) {
+      var text = texts[position];
+      var length = Array.from(text).length;
+      var missing = Math.max(0, WHY_MIN - length);
+      var repeats = !missing && texts.slice(0, position).map(plain).indexOf(plain(text)) !== -1;
+      return { field: fields[part[1]], length: length, missing: missing, repeats: repeats, ok: !missing && !repeats };
     });
-    return different.length === texts.length ? "" : "Two of the \"Why this question?\" lines are the same. Each one answers a different question.";
+  }
+
+  // The first line that still needs work, or undefined.
+  function whyToFix() {
+    return whyLines().filter(function (line) {
+      return !line.ok;
+    })[0];
+  }
+
+  function tagList() {
+    return fields.tags.value.split(",").map(slugify).filter(Boolean);
   }
 
   // What the "Ready to send" list ticks off.
@@ -153,32 +167,61 @@
       title: !!slugify(fields.title.value),
       question: !!body(fields.question),
       answer: !!body(fields.answer),
-      why: !whyProblem(),
+      why: !whyToFix(),
       author: !!oneLine(fields.author),
     };
   }
 
-  // Returns the first problem with the form, or an empty string when it is ready.
+  // The first problem with the form: what to say, and the field it is about.
+  // Returns null when the form is ready.
   function problem() {
     var ok = checks();
+    function about(field, text) {
+      return { field: field, text: text };
+    }
     if (newTopicExists()) {
-      return topicValues.indexOf(slugify(fields.topicName.value)) !== -1
-        ? "That topic already exists. Pick it from the list instead."
-        : "The site uses that name for one of its own pages. Choose another topic name.";
+      return about(
+        fields.topicName,
+        topicValues.indexOf(slugify(fields.topicName.value)) !== -1
+          ? "That topic already exists. Pick it from the list instead."
+          : "The site uses that name for one of its own pages. Choose another topic name."
+      );
     }
-    if (!ok.topic) return "Give the new topic a name.";
-    if (!ok.title) return "Add a question title.";
+    if (!ok.topic) return about(fields.topicName, "Give the new topic a name.");
+    if (!ok.title) return about(fields.title, "Add a question title.");
     if (existingTitles.indexOf(oneLine(fields.title).toLowerCase()) !== -1) {
-      return "A question with this exact title is already on the site.";
+      return about(fields.title, "A question with this exact title is already on the site.");
     }
-    if (!ok.question) return "Write the question.";
-    if (!ok.answer) return "Write the answer.";
-    if (!ok.why) return whyProblem();
-    if (!ok.author) return "Add your name or GitHub username so you get the credit.";
-    return "";
+    var tags = tagList();
+    if (tags.length > 8) return about(fields.tags, "Use at most 8 tags.");
+    if (tags.some(function (tag) { return tag.length > 30; })) return about(fields.tags, "One tag is longer than 30 characters. Put a comma between tags.");
+    if (!ok.question) return about(fields.question, "Write the question.");
+    if (!ok.answer) return about(fields.answer, "Write the answer.");
+    var line = whyToFix();
+    if (line) {
+      return about(
+        line.field,
+        line.repeats
+          ? 'Two of the "Why this question?" lines are the same. Each one answers a different question.'
+          : 'Each "Why this question?" line needs at least ' + WHY_MIN + " characters."
+      );
+    }
+    if (!ok.author) return about(fields.author, "Add your name or GitHub username so you get the credit.");
+    return null;
   }
 
-  function showMessage(message) {
+  // Shows a message above the buttons or, for a problem, right under its field.
+  var badField = null;
+  var messageHome = messageBox.nextElementSibling;
+  function showMessage(message, field) {
+    if (badField) badField.removeAttribute("aria-invalid");
+    badField = field || null;
+    if (badField) {
+      badField.setAttribute("aria-invalid", "true");
+      (badField.closest(".field") || badField.closest(".c-step")).appendChild(messageBox);
+    } else {
+      messageHome.before(messageBox);
+    }
     messageBox.textContent = message;
     messageBox.hidden = !message;
   }
@@ -316,8 +359,46 @@
     byId("ready-bar").style.width = (done / names.length) * 100 + "%";
     byId("ready").classList.toggle("is-ready", done === names.length);
 
-    if (!messageBox.hidden) showMessage(problem());
+    Array.prototype.forEach.call(form.querySelectorAll("[data-step]"), function (step) {
+      var finished = step.dataset.step.split(" ").every(function (name) {
+        return ok[name];
+      });
+      step.classList.toggle("is-done", finished);
+    });
+
+    whyLines().forEach(function (line) {
+      var state = byId(line.field.id + "-state");
+      state.classList.toggle("is-ok", line.ok);
+      if (line.ok) state.textContent = "✓ Good";
+      else if (line.repeats) state.textContent = "Same as another line";
+      else if (line.length) state.textContent = line.missing + " more character" + (line.missing === 1 ? "" : "s");
+      else state.textContent = "At least " + WHY_MIN + " characters";
+    });
+
+    // Keep the message only while the same field still has a problem, so it
+    // never jumps to another part of the form while someone is typing.
+    if (!messageBox.hidden) {
+      var current = problem();
+      if (current && current.field === badField) showMessage(current.text, badField);
+      else showMessage("");
+    }
   }
+
+  // ----- The "Ready to send" list takes you to the part it names -----
+
+  function goTo(field) {
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center" });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-check] button"), function (button) {
+    button.addEventListener("click", function () {
+      var name = button.parentNode.dataset.check;
+      if (name === "topic") goTo(isNewTopic() ? fields.topicName : checked("topic"));
+      else if (name === "why") goTo((whyToFix() || whyLines()[0]).field);
+      else goTo(fields[name]);
+    });
+  });
 
   // ----- Draft kept in this browser -----
 
@@ -454,9 +535,12 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    var message = problem();
-    showMessage(message);
-    if (message) return;
+    var wrong = problem();
+    if (wrong) {
+      showMessage(wrong.text, wrong.field);
+      goTo(wrong.field);
+      return;
+    }
 
     // An issue, not a new file: for a new file GitHub makes people fork the repository.
     var base =

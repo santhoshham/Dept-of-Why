@@ -83,7 +83,7 @@ adds = "What the reader understands or can do afterwards."
 importance = "What would be missing if it were removed."
 ```
 
-Write one specific sentence for each, 20 to 300 characters. Readers can see them on the question's page. "It is an important concept" fits any question, so it says nothing about yours.
+Write one specific line for each, 10 to 300 characters. Short is fine, and all four must be different. Readers can see them on the question's page. "It is an important concept" fits any question, so it says nothing about yours.
 
 A question earns its place if it does at least one of these:
 
