@@ -179,6 +179,13 @@ impl Site {
     pub fn issue_url(&self) -> String {
         format!("{}/issues/new?template=suggest-question.yml", self.repo)
     }
+
+    /// GitHub form for reporting a mistake. An issue, because GitHub makes
+    /// everybody without access copy the whole repository to edit a file.
+    pub fn fix_url(&self, question: &Question) -> String {
+        // The path only has letters, digits, "-", "/" and ".", so it is safe in a link.
+        format!("{}/issues/new?template=fix-answer.yml&path={}", self.repo, question.source_path)
+    }
 }
 
 /// `site.toml`

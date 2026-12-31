@@ -1,0 +1,25 @@
+name: Fix an answer
+description: Something in a question or answer is wrong or unclear.
+title: "[Fix] "
+labels: ["fix"]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: Which question?
+      description: Already filled in if you came from the site.
+      placeholder: content/os/race-condition.md
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Copy the sentence, or say where it is.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What should it say?
+      description: Add a link to a source if you have one. Leave it empty if you are not sure.

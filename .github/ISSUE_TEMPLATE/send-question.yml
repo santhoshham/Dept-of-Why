@@ -1,0 +1,26 @@
+name: Send a finished question
+description: The "Add a question" form on the site opens this with everything filled in.
+title: "[New question] "
+labels: ["new-question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If you came from the form on the site, just press the button at the bottom. If the box called "The file" is empty, your answer was too long for a link: paste it there, it is already copied.
+  # tools/issue-to-file.mjs finds the two answers by these labels. The file must
+  # stay the last field: everything after its label is the file.
+  - type: input
+    id: path
+    attributes:
+      label: File path
+      description: content/topic/short-name.md, with lowercase letters, digits and hyphens.
+      placeholder: content/rust/what-is-a-lifetime.md
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: The file
+      description: The whole Markdown file, starting with +++. It will look odd in the preview here. That is fine.
+    validations:
+      required: true

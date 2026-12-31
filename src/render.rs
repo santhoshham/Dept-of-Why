@@ -40,7 +40,7 @@ struct QuestionPage<'a> {
     prev: Option<&'a Question>,
     next: Option<&'a Question>,
     related: Vec<&'a Question>,
-    edit_url: String,
+    fix_url: String,
 }
 
 #[derive(Template)]
@@ -141,7 +141,7 @@ pub fn build(site: &Site, root: &Path) -> Result<usize> {
                 prev: position.checked_sub(1).and_then(|i| topic.questions.get(i)),
                 next: topic.questions.get(position + 1),
                 related: site.related(q),
-                edit_url: format!("{}/edit/main/{}", site.repo, q.source_path),
+                fix_url: site.fix_url(q),
             };
             write_page(&dist.join(&q.id).join("index.html"), &page.render()?)?;
             let data = QuestionData {

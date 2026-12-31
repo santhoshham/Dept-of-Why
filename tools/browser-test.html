@@ -255,8 +255,8 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     check("contribute: toolbar inserts bold", d.getElementById("c-answer").value.includes("**bold text**"));
     const file2 = d.getElementById("c-preview").textContent;
     cform.requestSubmit();
-    check("contribute: opens the GitHub new-file page", !!opened && opened.includes("/new/main?filename=content%2Fkubernetes-k8s%2Fwhat-is-a-pod.md") && opened.includes("&value="), opened);
-    check("contribute: link carries the exact file", !!opened && decodeURIComponent(opened.split("&value=")[1]) === file2);
+    check("contribute: opens a GitHub issue, which needs no fork", !!opened && opened.includes("/issues/new?template=send-question.yml&") && opened.includes("&path=content%2Fkubernetes-k8s%2Fwhat-is-a-pod.md&file="), opened);
+    check("contribute: link carries the exact file", !!opened && decodeURIComponent(opened.split("&file=")[1]) === file2);
     out.textContent += "FILE " + btoa(unescape(encodeURIComponent(file2))) + "\n";
     d.querySelector('.tab[data-tab="file"]').click();
     check("contribute: file tab", d.getElementById("c-look").hidden && !d.getElementById("c-file").hidden);
@@ -266,7 +266,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     opened = null;
     type(d.getElementById("c-answer"), "long ".repeat(2500));
     cform.requestSubmit();
-    check("contribute: long answer falls back to copy", await waitFor(() => opened && !opened.includes("value=") && /long/.test(d.getElementById("c-error").textContent)), opened);
+    check("contribute: long answer falls back to copy", await waitFor(() => opened && !opened.includes("&file=") && /long/.test(d.getElementById("c-error").textContent)), opened);
 
     d = await load("/contribute/");
     check("contribute: draft restored", d.getElementById("c-title").value === 'What is a "pod"?' && d.querySelector('input[name="topic"]:checked').value === "__new" && !d.getElementById("c-new-topic").hidden);
@@ -533,7 +533,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     check("about: story, founder and only the GitHub link", d.querySelectorAll(".about-story p").length === 3 && d.querySelectorAll("#founder a").length === 1 && d.querySelector("#founder a").href === "https://github.com/santhoshham" && /Santhosh A M/.test(d.getElementById("founder").textContent) && /Juspay/.test(d.getElementById("founder").textContent));
     check("about: the true or false game is gone", !/true or false/i.test(d.body.textContent));
     check("about: says AI helped and invites corrections", /help of AI/.test(d.getElementById("ai").textContent) && /permission to fix/.test(d.getElementById("ai").textContent));
-    check("question: has a fix link to its own file", /Fix this answer/.test(await fetch("/os/race-condition/").then((r) => r.text())) && (await fetch("/os/race-condition/").then((r) => r.text())).includes("/edit/main/content/os/race-condition.md"));
+    check("question: has a fix link to its own file", /Fix this answer/.test(await fetch("/os/race-condition/").then((r) => r.text())) && (await fetch("/os/race-condition/").then((r) => r.text())).includes("template=fix-answer.yml&amp;path=content/os/race-condition.md"));
     const says = d.getElementById("founder-says").textContent;
     check("about: the thinking cat is on the card", /thinking-cat/.test(d.querySelector("#founder-mark img").src));
     check("about: the cat's picture loads", await waitFor(() => d.querySelector("#founder-mark img").naturalWidth > 100));
