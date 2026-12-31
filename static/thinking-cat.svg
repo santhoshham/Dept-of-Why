@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132" stroke-linecap="round" stroke-linejoin="round">
   <!-- Drawn for Dept of Why. -->
   <rect width="132" height="132" fill="#1c1c1c"/>
-  <circle cx="98" cy="38" r="3" fill="#d4895c"/>
-  <circle cx="106" cy="29" r="4.5" fill="#d4895c"/>
-  <path d="M109 13a6 6 0 1 1 8 5.700c-1.500.6-2 1.500-2 3" transform="translate(0 -4)" fill="none" stroke="#d4895c" stroke-width="3.500"/>
+  <circle cx="98" cy="38" r="3" fill="#ee7b36"/>
+  <circle cx="106" cy="29" r="4.5" fill="#ee7b36"/>
+  <path d="M109 13a6 6 0 1 1 8 5.700c-1.500.6-2 1.500-2 3" transform="translate(0 -4)" fill="none" stroke="#ee7b36" stroke-width="3.500"/>
   <path d="M22 132c0-26 14-40 38-40s38 14 38 40z" fill="#dc9c70"/>
   <path d="M45 132c0-18 5-30 15-30s15 12 15 30z" fill="#f6f5f1"/>
   <path d="M27 62 25 27l22 15zM93 62l2-35-22 15z" fill="#dc9c70"/>
   <path d="m31 46-1-11 9 6zM89 46l1-11-9 6z" fill="#0a0a0a"/>
   <ellipse cx="60" cy="68" rx="37" ry="32" fill="#dc9c70"/>
-  <path d="M60 37v12M50 39l2 9M70 39l-2 9M24 66l9 2M25 76l9-1M96 66l-9 2" fill="none" stroke="#9a5228" stroke-width="4"/>
+  <path d="M60 37v12M50 39l2 9M70 39l-2 9M24 66l9 2M25 76l9-1M96 66l-9 2" fill="none" stroke="#a84a14" stroke-width="4"/>
   <ellipse cx="60" cy="82" rx="17" ry="12" fill="#f6f5f1"/>
   <ellipse cx="45" cy="65" rx="8" ry="9" fill="#f6f5f1"/>
   <ellipse cx="75" cy="65" rx="8" ry="9" fill="#f6f5f1"/>

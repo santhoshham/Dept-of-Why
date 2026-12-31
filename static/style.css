@@ -13,15 +13,15 @@
 }
 
 :root {
-  /* Three colours only: black, white and copper. */
+  /* Three colours only: black, white and orange. */
   --bg: #0a0a0a;
   --surface: #131313;
   --surface-2: #1c1c1c;
   --border: #2a2a2a;
   --text: #f6f5f1;
   --muted: #a4a39e;
-  --brand: #d4895c;
-  --brand-2: #e3a983;
+  --brand: #ee7b36;
+  --brand-2: #f7a566;
   --on-brand: #0a0a0a;
   --accent: var(--brand);
   --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
@@ -39,8 +39,8 @@
   --border: #dfddd6;
   --text: #0f0f0f;
   --muted: #5f5e59;
-  --brand: #9a5228;
-  --brand-2: #c07646;
+  --brand: #b84a10;
+  --brand-2: #dd7430;
   --on-brand: #ffffff;
   --shadow: 0 18px 40px -26px rgba(20, 20, 20, 0.35);
 }
@@ -355,7 +355,7 @@ kbd {
 .q-row[hidden] { display: none; }
 
 .q-status { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--border); }
-/* Done is a filled copper dot, "to revise" is a copper ring. */
+/* Done is a filled orange dot, "to revise" is an orange ring. */
 .q-row.is-done .q-status { background: var(--brand); border-color: var(--brand); }
 .q-row.is-revise .q-status { border-color: var(--brand); }
 .q-row.is-done .q-title, .q-row.is-seen .q-title { color: var(--muted); }
@@ -571,7 +571,7 @@ kbd {
 
 .keys { margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 2; }
 
-/* Copper dots that fly out of the "Got it" button. */
+/* Orange dots that fly out of the "Got it" button. */
 .burst {
   position: fixed;
   z-index: 60;
