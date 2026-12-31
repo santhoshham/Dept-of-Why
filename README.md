@@ -31,7 +31,7 @@ python3 -m http.server 4173 --directory dist
 
 ## Add a question
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: one Markdown file in `content/<topic>/`, opened as a pull request. An automatic check validates it, and a maintainer approves it.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fill in the form on the site and submit the GitHub issue it opens. No fork is needed. When a maintainer adds the label `approved`, an automatic check runs and the question becomes a pull request.
 
 ## The live part
 

@@ -130,7 +130,7 @@ What people usually get wrong, and why.
       <button class="btn btn-ghost" type="button" id="c-copy">Copy the file</button>
       <button class="link-btn" type="button" id="c-clear">Clear form</button>
     </div>
-    <p class="c-note">Sending opens GitHub with your file filled in, so you need a free GitHub account. Your draft is saved in this browser while you type. Only have a question and no answer? <a href="{{ site.issue_url() }}">Suggest it here instead.</a></p>
+    <p class="c-note">Sending opens GitHub with everything filled in. Press the button there and you are done. You need a free GitHub account, but no git and no fork. Your draft is saved in this browser while you type. Only have a question and no answer? <a href="{{ site.issue_url() }}">Suggest it here instead.</a></p>
   </form>
 
   <aside class="c-side">
@@ -175,7 +175,8 @@ What people usually get wrong, and why.
   <div class="git-grid">
     <div class="term">
       <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>terminal</span><button class="copy-btn" type="button" data-copy="git-cmds">Copy</button></div>
-      <pre><code id="git-cmds"><span class="cm"># 1. fork the repo on GitHub, then clone your fork</span>
+      <pre><code id="git-cmds"><span class="cm"># only if you like working with git: the form needs none of this
+# 1. fork the repo on GitHub, then clone your fork</span>
 git clone https://github.com/YOUR-USERNAME/YOUR-FORK.git
 cd YOUR-FORK
 git checkout -b add-my-question
@@ -238,9 +239,9 @@ One example with real values, step by step.
 <section class="wrap">
   <h2 class="section-title">What happens after you send</h2>
   <div class="steps steps-flush">
-    <div class="step"><span class="step-n">01</span><h3>It becomes a pull request</h3><p>GitHub opens with your file ready. Confirm it there and you are done.</p></div>
-    <div class="step"><span class="step-n">02</span><h3>A robot checks it</h3><p>The file must be complete, correctly formatted and not a duplicate.</p></div>
-    <div class="step"><span class="step-n">03</span><h3>A maintainer approves</h3><p>The site rebuilds and your question is live, with your name on it.</p></div>
+    <div class="step"><span class="step-n">01</span><h3>You send it on GitHub</h3><p>GitHub opens with your question filled in. Submit it there and you are done.</p></div>
+    <div class="step"><span class="step-n">02</span><h3>A maintainer reads it</h3><p>If it fits the site, it is approved and a robot checks the file. If something is missing, you get a comment saying what.</p></div>
+    <div class="step"><span class="step-n">03</span><h3>It goes live</h3><p>Your question appears with the next update, with your name on it.</p></div>
   </div>
 </section>
 {% endblock %}

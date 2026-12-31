@@ -1,5 +1,6 @@
 // The "Add a question" page: builds the content file from the form, shows a
-// live preview, and opens GitHub with the file filled in so it becomes a pull request.
+// live preview, and opens a GitHub issue with the file filled in. Once approved,
+// .github/workflows/issue-to-pr.yml turns the issue into a pull request.
 (function () {
   var form = document.getElementById("c-form");
   if (!form) return;
@@ -457,22 +458,27 @@
     showMessage(message);
     if (message) return;
 
-    var base = form.dataset.repo + "/new/main?filename=" + encodeURIComponent(filePath());
-    var commit = "&message=" + encodeURIComponent("Add question: " + oneLine(fields.title));
-    var full = base + commit + "&value=" + encodeURIComponent(buildFile());
+    // An issue, not a new file: for a new file GitHub makes people fork the repository.
+    var base =
+      form.dataset.repo +
+      "/issues/new?template=send-question.yml&title=" +
+      encodeURIComponent("[New question] " + oneLine(fields.title)) +
+      "&path=" +
+      encodeURIComponent(filePath());
+    var full = base + "&file=" + encodeURIComponent(buildFile());
 
     if (full.length <= MAX_URL) {
       window.open(full, "_blank", "noopener");
-      showMessage("GitHub opened in a new tab with your file. Confirm it there to finish.");
+      showMessage("GitHub opened in a new tab with your question. Submit it there to finish.");
       return;
     }
     // Too long to carry in a link: copy it and let the contributor paste it.
     // The tab is opened first, inside the click, or Safari blocks it as a pop-up.
-    window.open(base + commit, "_blank", "noopener");
+    window.open(base, "_blank", "noopener");
     // Say what to do straight away: a browser can take a while to allow or refuse the copy.
-    showMessage('Your answer is long. Use "Copy the file", then paste it into the GitHub editor that just opened.');
+    showMessage('Your answer is long. Use "Copy the file", then paste it into the box "The file" on the GitHub page that just opened.');
     copyText(buildFile()).then(function (copied) {
-      if (copied) showMessage("Your answer is long, so the file was copied instead. Paste it into the GitHub editor that just opened.");
+      if (copied) showMessage('Your answer is long, so the file was copied instead. Paste it into the box "The file" on the GitHub page that just opened.');
     });
   });
 

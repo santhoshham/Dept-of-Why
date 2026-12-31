@@ -1,0 +1,91 @@
+name: Question from an issue
+
+# Someone sent a question with the form on the site, which opens an issue. When
+# the owner adds the label `approved`, this checks the file and opens a pull
+# request with it. Only people with access to the repository can add labels.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write # to push the branch with the question
+  pull-requests: write # to open the pull request
+  issues: write # to say what is wrong, and take the label off again
+
+concurrency:
+  group: issue-${{ github.event.issue.number }}-${{ github.event.label.name }}
+
+jobs:
+  open:
+    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'new-question')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NUMBER: ${{ github.event.issue.number }}
+    # The issue is written by a stranger. Its text is only ever read from the
+    # event file by the script, never put into a command here.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the checker
+        run: cargo build --locked
+      - name: Take the file out of the issue
+        id: read
+        run: |
+          set -o pipefail
+          node tools/issue-to-file.mjs 2>&1 | tee "$RUNNER_TEMP/problem.txt"
+      # A pull request opened by a workflow may not start "Check content" by
+      # itself, so the same check runs here first.
+      - name: Check it and build the site
+        run: |
+          set -o pipefail
+          cargo run -q --locked -- check 2>&1 | tee "$RUNNER_TEMP/problem.txt"
+          cargo run -q --locked -- build 2>&1 | tee "$RUNNER_TEMP/problem.txt"
+          rm "$RUNNER_TEMP/problem.txt"
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.read.outputs.file }}
+          SENDER: ${{ github.event.issue.user.login }}
+          SENDER_ID: ${{ github.event.issue.user.id }}
+        run: |
+          branch="question/issue-$NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- "$FILE"
+          git commit -m "Add question: $FILE" -m "Co-authored-by: $SENDER <$SENDER_ID+$SENDER@users.noreply.github.com>"
+          gh auth setup-git
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$branch" --title "Add question: $FILE" \
+              --body "Sent by @$SENDER in #$NUMBER. The file was checked and the site builds with it. Closes #$NUMBER"
+          fi
+      - name: Say what went wrong
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          note="$RUNNER_TEMP/note.md"
+          if [ -s "$RUNNER_TEMP/problem.txt" ]; then
+            {
+              echo "The automatic check found a problem with this question:"
+              echo
+              head -c 3000 "$RUNNER_TEMP/problem.txt" | sed 's/^/    /'
+              echo
+              echo
+              echo "To fix it, edit the issue text above. It can then be approved again."
+            } >"$note"
+          else
+            echo "The pull request could not be opened. This is not a problem with the question. [See what happened]($RUN)." >"$note"
+          fi
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$note"
+          gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved

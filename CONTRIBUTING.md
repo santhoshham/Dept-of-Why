@@ -4,11 +4,17 @@ Anyone can add a question. Every question is one Markdown file, and once a maint
 
 ## The quick way: the form on the site
 
-Use the **Add a question** page on the site. You fill in a form, it builds the file, and GitHub opens with the file ready to send as a pull request. If your topic is not listed, choose **Add a new topic** in the same form.
+Use the **Add a question** page on the site. You fill in a form, and GitHub opens with everything filled in as an issue. Submit it and you are done. You need a free GitHub account, but no git and no fork. If your answer is long, the site copies it and you paste it into the box "The file". If your topic is not listed, choose **Add a new topic** in the same form.
+
+Once a maintainer approves the issue, an automatic check runs and the question becomes a pull request by itself. If something needs fixing, you get a comment on the issue: edit the issue text, and it can be approved again.
+
+Found a mistake in an answer? Press **Fix this answer** at the bottom of the question.
 
 Only have a question and no answer? Open a "Suggest a question" issue on GitHub instead; someone else can write the answer.
 
 ## By hand: open a pull request
+
+For people who like working with git. GitHub asks you to fork the repository for this; the form above does not.
 
 1. Create a file at `content/<topic>/<short-name>.md`.
    - `<topic>` is one of the folders in `content/`, for example `rust` or `networks`.

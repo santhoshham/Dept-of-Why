@@ -19,11 +19,25 @@ Then set `url` in `site.toml` to the address, without a slash at the end. That a
 
 ## How it works afterwards
 
-1. You approve a question on GitHub. The live site does not change yet.
+1. You approve a question on GitHub, as described below. The live site does not change yet.
 2. Every third day at about 9:00 in India, everything approved goes live together.
 3. An important question can go at once: Actions, Go live, **Run workflow**. This works in a phone browser too.
 
 Your computer can be off. If a build fails, Netlify keeps showing the version before.
+
+## Approving a question
+
+Questions from the form on the site arrive as issues with the label `new-question`.
+
+1. Read the issue. If it does not fit, close it.
+2. If it fits, add the label `approved`. This works in a phone browser too.
+3. After a few minutes a pull request appears. Merge it.
+
+If the file has a mistake, a comment on the issue says what it is and the label is taken off again. Once the text is corrected, add the label again.
+
+Issues with the label `fix` report a mistake in an answer. Correct it with the Edit link in `/admin/`, then close the issue.
+
+This needs one setting, under Settings, Actions, General: **Allow GitHub Actions to create and approve pull requests**.
 
 ## Good to know
 
