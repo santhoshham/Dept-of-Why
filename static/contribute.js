@@ -89,17 +89,23 @@
     return form.querySelector('input[name="' + name + '"]:checked');
   }
 
+  // Nothing is chosen at first, so nobody sends a question to the wrong topic by accident.
+  function topicChoice() {
+    var radio = checked("topic");
+    return radio ? radio.value : "";
+  }
+
   function isNewTopic() {
-    return checked("topic").value === NEW_TOPIC;
+    return topicChoice() === NEW_TOPIC;
   }
 
   function topicSlug() {
-    return isNewTopic() ? slugify(fields.topicName.value) : checked("topic").value;
+    return isNewTopic() ? slugify(fields.topicName.value) : topicChoice();
   }
 
   function topicLabel() {
     if (isNewTopic()) return oneLine(fields.topicName) || "New topic";
-    return checked("topic").nextElementSibling.textContent;
+    return topicChoice() ? checked("topic").nextElementSibling.textContent : "";
   }
 
   function difficulty() {
@@ -184,7 +190,7 @@
   // What the "Ready to send" list ticks off.
   function checks() {
     var ok = {
-      topic: !isNewTopic() || (!!slugify(fields.topicName.value) && !newTopicExists()),
+      topic: !isNewTopic() ? !!topicChoice() : (!!slugify(fields.topicName.value) && !newTopicExists()),
       title: !!slugify(fields.title.value) && !isStarter(oneLine(fields.title)),
       question: !!body(fields.question),
       answer: !!body(fields.answer),
@@ -213,7 +219,7 @@
           : "The site uses that name for one of its own pages. Choose another topic name."
       );
     }
-    if (!ok.topic) return about(fields.topicName, "Give the new topic a name.");
+    if (!ok.topic) return about(topicField(), isNewTopic() ? "Give the new topic a name." : "Choose a topic. If none fits, press + New topic.");
     if (isStarter(oneLine(fields.title))) return about(fields.title, "Finish the title: put your own words in place of the dots.");
     if (!ok.title) return about(fields.title, "Add a question title.");
     if (existingTitles.indexOf(oneLine(fields.title).toLowerCase()) !== -1) {
@@ -439,8 +445,12 @@
     field.scrollIntoView({ block: "center" });
   }
 
+  function topicField() {
+    return isNewTopic() ? fields.topicName : checked("topic") || form.querySelector('input[name="topic"]');
+  }
+
   function goToPart(name) {
-    if (name === "topic") goTo(isNewTopic() ? fields.topicName : checked("topic"));
+    if (name === "topic") goTo(topicField());
     else if (name === "why") goTo((whyToFix() || whyLines()[0]).field);
     else goTo(fields[name]);
   }
@@ -457,8 +467,8 @@
   var celebrated = null; // null until the page has been painted once
 
   function guideLine(ok) {
-    if (!ok.topic) return "A new topic. Name it, mortal.";
-    if (!ok.title) return "I come for your question. What is its title?";
+    if (!ok.topic) return isNewTopic() ? "A new topic. Name it, mortal." : "I come for your question. Which topic?";
+    if (!ok.title) return "Good. What do you want to ask? Give it a title.";
     if (!ok.question) return "Good title. Now ask it the way an interviewer would.";
     if (ok.answer === false) return "Questions die without answers. Save this one.";
     if (!ok.why) {
@@ -560,7 +570,7 @@
   // ----- Draft kept in this browser -----
 
   function saveDraft() {
-    var draft = { kind: checked("kind").value, topic: checked("topic").value, difficulty: difficulty() };
+    var draft = { kind: checked("kind").value, topic: topicChoice(), difficulty: difficulty() };
     Object.keys(fields).forEach(function (key) {
       draft[key] = fields[key].value;
     });

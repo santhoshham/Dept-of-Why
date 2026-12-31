@@ -223,7 +223,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     const cform = d.getElementById("c-form");
     cform.requestSubmit();
     check("contribute: empty form is refused", !d.getElementById("c-error").hidden && opened === null);
-    check("contribute: ready starts at 1 of 6", d.getElementById("ready-count").textContent === "1 / 6", d.getElementById("ready-count").textContent);
+    check("contribute: no topic is chosen in advance", !d.querySelector('input[name="topic"]:checked') && /Choose a topic/.test(d.getElementById("c-error").textContent) && d.getElementById("ready-count").textContent === "0 / 6", d.getElementById("ready-count").textContent);
     d.querySelector('input[name="topic"][value="__new"]').click();
     check("contribute: new topic fields appear", !d.getElementById("c-new-topic").hidden);
     type(d.getElementById("c-topic-name"), "Rust");
@@ -290,7 +290,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     check("contribute: draft restored", d.getElementById("c-title").value === 'What is a "pod"?' && d.querySelector('input[name="topic"]:checked').value === "__new" && !d.getElementById("c-new-topic").hidden);
     f.contentWindow.confirm = () => true;
     d.getElementById("c-clear").click();
-    check("contribute: clear empties form and draft", d.getElementById("c-title").value === "" && localStorage.getItem("devv:draft") === null && d.getElementById("ready-count").textContent === "1 / 6");
+    check("contribute: clear empties form and draft", d.getElementById("c-title").value === "" && localStorage.getItem("devv:draft") === null && d.getElementById("ready-count").textContent === "0 / 6");
 
     // ---------- contribute: only a question, the reaper and the finish ----------
     {
@@ -307,8 +307,9 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       cw.open = (u) => { sent = u; return null; };
       type(el("c-tags"), "a,b,c,d,e,f,g,h,i");
       d.querySelector('[data-kind="short"]').click();
-      check("contribute: only a question opens the short form here", sent === null && shown(".c-step") === 3 && !shown("#c-answer, #c-author, #c-tags, #c-why-adds") && [...d.querySelectorAll(".c-step")].filter((e) => !e.hidden).map((e) => e.querySelector(".step-n").textContent).join() === "01,02,03" && el("ready-count").textContent === "1 / 4", el("ready-count").textContent);
+      check("contribute: only a question opens the short form here", sent === null && shown(".c-step") === 3 && !shown("#c-answer, #c-author, #c-tags, #c-why-adds") && [...d.querySelectorAll(".c-step")].filter((e) => !e.hidden).map((e) => e.querySelector(".step-n").textContent).join() === "01,02,03" && el("ready-count").textContent === "0 / 4", el("ready-count").textContent);
       type(el("c-title"), "Why is A & B faster?");
+      d.querySelector('input[name="topic"][value="rust"]').click();
       check("contribute: the reaper moves on to the next part", /ask it/.test(el("guide-line").textContent), el("guide-line").textContent);
       type(el("c-question"), "Why?\nReally & truly?");
       el("c-form").requestSubmit();
@@ -336,6 +337,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       d.querySelector("[data-starter]").click();
       check("contribute: a starter selects the part to replace", el("c-title").value === "Why does … ?" && el("c-title").value.slice(el("c-title").selectionStart, el("c-title").selectionEnd) === "…");
       check("contribute: an unfinished starter is not a title", !d.querySelector('[data-check="title"]').classList.contains("is-ok"));
+      d.querySelector('input[name="topic"][value="rust"]').click();
       el("c-form").requestSubmit();
       check("contribute: sending an unfinished starter is refused", /Finish the title/.test(el("c-error").textContent), el("c-error").textContent);
       const quiet = [...d.querySelectorAll("[data-pick]")];
@@ -618,6 +620,25 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     check("about: story, founder and only the GitHub link", d.querySelectorAll(".about-story p").length === 3 && d.querySelectorAll("#founder a").length === 1 && d.querySelector("#founder a").href === "https://github.com/santhoshham" && /Santhosh A M/.test(d.getElementById("founder").textContent) && /Juspay/.test(d.getElementById("founder").textContent));
     check("about: the true or false game is gone", !/true or false/i.test(d.body.textContent));
     check("about: says AI helped and invites corrections", /help of AI/.test(d.getElementById("ai").textContent) && /permission to fix/.test(d.getElementById("ai").textContent));
+    {
+      const page = new DOMParser().parseFromString(await (await fetch("/os/race-condition/")).text(), "text/html");
+      check("question: the fix link opens in a new tab", page.querySelector('.q-foot a').target === "_blank");
+      const image = page.querySelector('meta[property="og:image"]');
+      const size = (src) => new Promise((done) => { const i = new Image(); i.onload = () => done(i.naturalWidth + "x" + i.naturalHeight); i.onerror = () => done("missing"); i.src = src; });
+      check("share: every page names a full address for its picture", !!image && /^https:\/\/[^/]+\/share\.png/.test(image.content));
+      check("share: the picture and the phone icon exist in the right size", (await size("/share.png")) === "1200x630" && (await size("/phone-icon.png")) === "180x180");
+      const kept = Object.entries(localStorage);
+      localStorage.clear();
+      d = await load("/me/");
+      check("me: somebody new gets one first question", await waitFor(() => !d.getElementById("me-start").hidden && /^\/[a-z-]+\/[a-z0-9-]+\/$/.test(d.getElementById("me-start-go").getAttribute("href"))));
+      check("me: and no empty boxes, but can still import a backup", [...d.querySelectorAll("[data-has-progress]")].every((e) => e.hidden) && !!d.getElementById("me-import").closest("section:not([hidden])"));
+      localStorage.setItem("devv:progress", '{"os/race-condition":"done"}');
+      d = await load("/me/");
+      check("me: with progress, the usual page is back", await waitFor(() => d.querySelectorAll("#me-tiles .tile").length === 5) && d.getElementById("me-start").hidden && !d.querySelector("[data-has-progress][hidden]"));
+      localStorage.clear();
+      kept.forEach(([k, v]) => localStorage.setItem(k, v));
+      d = await load("/about/");
+    }
     check("question: has a fix link to its own file", /Fix this answer/.test(await fetch("/os/race-condition/").then((r) => r.text())) && (await fetch("/os/race-condition/").then((r) => r.text())).includes("template=fix-answer.yml&amp;path=content/os/race-condition.md"));
     const says = d.getElementById("founder-says").textContent;
     check("about: the thinking cat is on the card", /thinking-cat/.test(d.querySelector("#founder-mark img").src));
@@ -693,7 +714,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     d = await load("/me/");
     check("garbage storage: progress page still works", await waitFor(() => d.querySelectorAll("#me-tiles .tile").length === 5));
     d = await load("/contribute/");
-    check("garbage storage: contribute page still works", d.getElementById("ready-count").textContent === "1 / 6");
+    check("garbage storage: contribute page still works", d.getElementById("ready-count").textContent === "0 / 6");
 
     // reset
     d = await load("/me/");

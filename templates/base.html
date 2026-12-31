@@ -12,8 +12,15 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block share_title %}{{ site.title }}{% endblock %}">
   <meta property="og:description" content="{% block share_description %}{{ site.tagline }}{% endblock %}">
-  <meta name="twitter:card" content="summary">
+  {% if !site.url.is_empty() %}
+  <meta property="og:image" content="{{ site.url }}/share.png?v={{ site.version }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ site.title }}: how things work, under the hood">
+  <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/phone-icon.png?v={{ site.version }}">
   <script src="/theme.js?v={{ site.version }}"></script>
   <link rel="preload" href="/font-inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v={{ site.version }}">

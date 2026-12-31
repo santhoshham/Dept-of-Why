@@ -11,17 +11,30 @@
   </div>
 </section>
 
-<section class="wrap me-top">
+<section class="wrap" id="me-start" hidden>
+  <div class="cta">
+    <div>
+      <h2>Start with your first question</h2>
+      <p id="me-start-title"></p>
+    </div>
+    <div class="c-actions">
+      <a class="btn" id="me-start-go" href="/#topics">Open it</a>
+      <a class="btn btn-ghost" href="/#topics">See all topics</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap me-top" data-has-progress>
   <div class="tiles" id="me-tiles"></div>
 </section>
 
-<section class="wrap">
+<section class="wrap" data-has-progress>
   <h2 class="section-title section-title-small">Your days</h2>
   <p class="cal-text" id="me-days-text"></p>
   <div class="cal" id="me-days" aria-hidden="true"></div>
 </section>
 
-<section class="wrap me-grid">
+<section class="wrap me-grid" data-has-progress>
   <div>
     <h2 class="section-title section-title-small">To revise</h2>
     <div class="q-list" id="me-revise"></div>
@@ -32,7 +45,7 @@
   </div>
 </section>
 
-<section class="wrap">
+<section class="wrap" data-has-progress>
   <h2 class="section-title section-title-small">My notes</h2>
   <div class="note-list" id="me-notes"></div>
 </section>

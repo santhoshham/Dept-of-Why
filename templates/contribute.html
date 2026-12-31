@@ -49,7 +49,7 @@
     <div class="c-step" data-step="topic">
       <h2><span class="step-n">01</span>Where does it belong?</h2>
       <div class="topic-chips" role="radiogroup" aria-label="Topic">
-        {% for t in site.topics %}<label class="pick"><input type="radio" name="topic" value="{{ t.slug }}"{% if loop.first %} checked{% endif %}><span>{{ t.name }}</span></label>{% endfor %}
+        {% for t in site.topics %}<label class="pick"><input type="radio" name="topic" value="{{ t.slug }}"><span>{{ t.name }}</span></label>{% endfor %}
         <label class="pick pick-new"><input type="radio" name="topic" value="__new"><span>+ New topic</span></label>
       </div>
       <div class="new-topic" id="c-new-topic" hidden>
@@ -178,7 +178,7 @@ What people usually get wrong, and why.
       <div class="ready-top"><span>Ready to send</span><span id="ready-count">0 / 6</span></div>
       <div class="progress"><span class="progress-bar" id="ready-bar"></span></div>
       <ul class="ready-list">
-        <li data-check="topic"><button type="button" data-next="name the topic">Topic chosen</button></li>
+        <li data-check="topic"><button type="button" data-next="the topic">Topic chosen</button></li>
         <li data-check="title"><button type="button" data-next="the title">Question title</button></li>
         <li data-check="question"><button type="button" data-next="the question">Question written</button></li>
         <li data-check="answer"><button type="button" data-next="the answer">Answer written</button></li>
