@@ -34,7 +34,6 @@ pub struct Site {
     /// scripts and styles so a browser never mixes a new page with old ones.
     pub version: String,
     pub creator: Creator,
-    pub ideas: Vec<Idea>,
     pub topics: Vec<Topic>,
 }
 
@@ -190,11 +189,6 @@ impl Site {
         topic.questions.len() * 100 / most
     }
 
-    /// GitHub form for people who have a question but no answer to go with it.
-    pub fn issue_url(&self) -> String {
-        format!("{}/issues/new?template=suggest-question.yml", self.repo)
-    }
-
     /// GitHub form for reporting a mistake. An issue, because GitHub makes
     /// everybody without access copy the whole repository to edit a file.
     pub fn fix_url(&self, question: &Question) -> String {
@@ -212,18 +206,6 @@ struct Config {
     #[serde(default)]
     url: String,
     creator: Creator,
-    #[serde(default)]
-    ideas: Vec<Idea>,
-}
-
-/// An `[[ideas]]` entry of `site.toml`: a question nobody has written yet.
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Idea {
-    pub topic: String,
-    pub title: String,
-    #[serde(skip)]
-    pub topic_name: String, // filled in once the topics are known
 }
 
 /// `content/<topic>/topic.toml`. The file and every field in it are optional.
@@ -395,8 +377,6 @@ pub fn load(root: &Path) -> Result<Site> {
     });
 
 
-    let ideas = open_ideas(config.ideas, &topics, &seen_titles, &mut errors);
-
     if !errors.is_empty() {
         bail!("{} problem(s) found:\n  - {}", errors.len(), errors.join("\n  - "));
     }
@@ -408,29 +388,8 @@ pub fn load(root: &Path) -> Result<Site> {
         url: config.url.trim().trim_end_matches('/').to_string(),
         version: static_version(&root.join("static"))?,
         creator: config.creator,
-        ideas,
         topics,
     })
-}
-
-/// The ideas nobody has written yet. `taken` holds the titles on the site, in lower case.
-fn open_ideas(ideas: Vec<Idea>, topics: &[Topic], taken: &HashSet<String>, errors: &mut Vec<String>) -> Vec<Idea> {
-    let mut open = Vec::new();
-    for mut idea in ideas {
-        let Some(topic) = topics.iter().find(|topic| topic.slug == idea.topic) else {
-            errors.push(format!("site.toml: the idea \"{}\" uses the topic `{}`, which does not exist", idea.title, idea.topic));
-            continue;
-        };
-        if let Err(error) = too_long("an idea", &idea.title, 120) {
-            errors.push(format!("site.toml: {error:#}"));
-            continue;
-        }
-        if !taken.contains(&idea.title.trim().to_lowercase()) {
-            idea.topic_name = topic.name.clone();
-            open.push(idea);
-        }
-    }
-    open
 }
 
 /// A short fingerprint of everything in `static/` (FNV-1a, stable between builds).
@@ -840,18 +799,6 @@ mod tests {
         assert_eq!(error_for(&GOOD.replace("It covers a real need.", "Memory use")), "no error"); // short is fine
         assert!(error_for(&GOOD.replace("It covers a real need.", "It exists for a REASON!")).contains("repeats another part"));
         assert!(error_for(&GOOD.replace("importance", "other")).contains("header is not valid"));
-    }
-
-    #[test]
-    fn ideas_need_a_real_topic_and_go_away_once_written() {
-        let topics = [Topic { slug: "git".into(), name: "Git".into(), description: String::new(), order: 1, questions: Vec::new() }];
-        let idea = |topic: &str, title: &str| Idea { topic: topic.into(), title: title.into(), topic_name: String::new() };
-        let taken = HashSet::from(["already here?".to_string()]);
-        let mut errors = Vec::new();
-        let open = open_ideas(vec![idea("git", "Already HERE?"), idea("git", "New?"), idea("nope", "Lost?")], &topics, &taken, &mut errors);
-        assert_eq!(open.len(), 1);
-        assert_eq!((open[0].title.as_str(), open[0].topic_name.as_str()), ("New?", "Git"));
-        assert!(errors.len() == 1 && errors[0].contains("`nope`, which does not exist"));
     }
 
     #[test]

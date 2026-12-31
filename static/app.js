@@ -453,7 +453,7 @@
     paintNavProgress();
   });
 
-  // Types a text out letter by letter. Also used by contribute.js.
+  // Types a text out letter by letter.
   var typingTimer = null;
   function typeOut(element, text) {
     clearInterval(typingTimer);
@@ -469,7 +469,6 @@
       if (shown >= text.length) clearInterval(typingTimer);
     }, 24);
   }
-  store.typeOut = typeOut;
 
   // ----- Home page: the "try one now" card -----
   var tryCard = document.getElementById("try-card");

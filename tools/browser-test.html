@@ -284,7 +284,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     opened = null;
     type(d.getElementById("c-answer"), "long ".repeat(2500));
     cform.requestSubmit();
-    check("contribute: long answer falls back to copy", await waitFor(() => opened && !opened.includes("&file=") && /long/.test(d.getElementById("c-error").textContent)), opened);
+    check("contribute: long answer falls back to copy", await waitFor(() => opened && !opened.includes("&file=") && /too long/.test(d.getElementById("c-error").textContent)), opened);
 
     d = await load("/contribute/");
     check("contribute: draft restored", d.getElementById("c-title").value === 'What is a "pod"?' && d.querySelector('input[name="topic"]:checked').value === "__new" && !d.getElementById("c-new-topic").hidden);
@@ -292,7 +292,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     d.getElementById("c-clear").click();
     check("contribute: clear empties form and draft", d.getElementById("c-title").value === "" && localStorage.getItem("devv:draft") === null && d.getElementById("ready-count").textContent === "1 / 6");
 
-    // ---------- contribute: ideas, the cat and the finish ----------
+    // ---------- contribute: only a question, the cat and the finish ----------
     {
       const el = (id) => d.getElementById(id);
       const cw = f.contentWindow;
@@ -300,24 +300,38 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       let answer = false;
       cw.confirm = () => { asked++; return answer; };
       check("contribute: the git tab is gone", !d.querySelector(".mode, #mode-git") && !/git clone/.test(d.body.textContent));
-      check("contribute: offers a way to send only a question", !!d.querySelector('.hero-actions a[href$="/issues/new?template=suggest-question.yml"]'));
-      const list = [...d.querySelectorAll("#idea-list li")];
-      const titles = (await (await fetch("/questions.json")).json()).map((q) => q.title.toLowerCase());
-      check("contribute: ideas are shown, and none is on the site already", !el("idea-card").hidden && list.length > 5 && list.every((li) => !titles.includes(li.textContent.toLowerCase())));
-      const whole = () => list.some((li) => li.textContent === el("idea-title").textContent);
-      check("contribute: the idea is typed out in full", await waitFor(whole), el("idea-title").textContent);
-      const before = el("idea-title").textContent;
-      el("idea-next").click();
-      check("contribute: another idea is a different one", (await waitFor(whole)) && el("idea-title").textContent !== before);
-      const idea = list.find((li) => li.textContent === el("idea-title").textContent);
-      el("idea-use").click();
-      check("contribute: an idea fills in the title and the topic", el("c-title").value === idea.textContent && d.querySelector('input[name="topic"]:checked').value === idea.dataset.topicSlug && asked === 0 && d.activeElement.id === "c-question");
+      check("contribute: no ideas are offered", !d.querySelector("#idea-card, #idea-list"));
+      check("contribute: nothing at the top leads to GitHub", !d.querySelector('.c-head a[href*="github.com"]') && d.querySelectorAll(".c-head [data-kind]").length === 2);
+      const shown = (sel) => [...d.querySelectorAll(sel)].filter((e) => e.getClientRects().length).length;
+      let sent = null;
+      cw.open = (u) => { sent = u; return null; };
+      type(el("c-tags"), "a,b,c,d,e,f,g,h,i");
+      d.querySelector('[data-kind="short"]').click();
+      check("contribute: only a question opens the short form here", sent === null && shown(".c-step") === 3 && !shown("#c-answer, #c-author, #c-tags, #c-why-adds") && [...d.querySelectorAll(".c-step")].filter((e) => !e.hidden).map((e) => e.querySelector(".step-n").textContent).join() === "01,02,03" && el("ready-count").textContent === "1 / 4", el("ready-count").textContent);
+      type(el("c-title"), "Why is A & B faster?");
       check("contribute: the cat moves on to the next part", /ask it/.test(el("cat-line").textContent), el("cat-line").textContent);
+      type(el("c-question"), "Why?\nReally & truly?");
+      el("c-form").requestSubmit();
+      check("contribute: a question still needs one reason", sent === null && d.activeElement.id === "c-why-reason", d.activeElement.id);
+      type(el("c-why-reason"), "Nobody explains it");
+      check("contribute: the short form is ready with 4 parts", el("ready-count").textContent === "4 / 4" && /Send it/.test(el("cat-line").textContent), el("ready-count").textContent);
+      el("c-form").requestSubmit();
+      const got = sent && new URL(sent).searchParams;
+      check("contribute: a question alone is sent as a suggestion", !!got && got.get("template") === "suggest-question.yml" && got.get("title") === "[Question] Why is A & B faster?" && got.get("question_title") === "Why is A & B faster?" && got.get("question") === "Why?\nReally & truly?" && got.get("why") === "Nobody explains it" && got.get("topic") === "Rust" && !got.has("file"), sent);
+      type(el("c-question"), "long ".repeat(2500));
+      el("c-form").requestSubmit();
+      check("contribute: a long question is pasted instead", await waitFor(() => sent && !sent.includes("&question=") && /The question/.test(el("c-error").textContent)), sent);
+      d = await load("/contribute/");
+      check("contribute: the short form is remembered", d.querySelector('input[name="kind"]:checked').value === "short" && el("ready-count").textContent === "4 / 4");
+      f.contentWindow.confirm = () => { asked++; return answer; };
+      d.querySelector('[data-kind="full"]').click();
+      check("contribute: switching back keeps the text and shows everything", shown(".c-step") === 5 && el("c-title").value === "Why is A & B faster?" && / \/ 6/.test(el("ready-count").textContent), el("ready-count").textContent);
+      f.contentWindow.confirm = () => true;
+      el("c-clear").click();
+      f.contentWindow.confirm = () => { asked++; return answer; };
       type(el("c-title"), "My own title?");
-      el("idea-use").click();
-      check("contribute: a typed title is not replaced without asking", asked === 1 && el("c-title").value === "My own title?");
       d.querySelector("[data-starter]").click();
-      check("contribute: a starter asks too", asked === 2 && el("c-title").value === "My own title?");
+      check("contribute: a typed title is not replaced without asking", asked === 1 && el("c-title").value === "My own title?");
       answer = true;
       d.querySelector("[data-starter]").click();
       check("contribute: a starter selects the part to replace", el("c-title").value === "Why does … ?" && el("c-title").value.slice(el("c-title").selectionStart, el("c-title").selectionEnd) === "…");
@@ -334,14 +348,14 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       ["reason", "satisfies", "adds", "importance"].forEach((k) => type(el("c-why-" + k), "The " + k + " of it"));
       check("contribute: the cat asks for the name last", /thank/.test(el("cat-line").textContent) && d.querySelectorAll(".burst").length === 0, el("cat-line").textContent);
       type(el("c-author"), "tester");
-      const calm = cw.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const calm = f.contentWindow.matchMedia("(prefers-reduced-motion: reduce)").matches;
       check("contribute: a small burst when everything is ready", d.querySelectorAll(".burst").length === (calm ? 0 : 14) && /Send it/.test(el("cat-line").textContent) && el("c-send").classList.contains("is-ready"));
       check("contribute: the proud cat takes over", getComputedStyle(d.querySelector(".cat-proud")).display === "block" && getComputedStyle(d.querySelector(".cat-thinking")).display === "none");
       const dots = d.querySelectorAll(".burst").length; // a test browser may keep finished dots for a while
       type(el("c-author"), "");
       type(el("c-author"), "tester");
       check("contribute: only one burst", d.querySelectorAll(".burst").length <= dots, dots + " then " + d.querySelectorAll(".burst").length);
-      cw.confirm = () => true;
+      f.contentWindow.confirm = () => true;
       el("c-clear").click();
     }
 

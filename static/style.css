@@ -593,7 +593,16 @@ kbd {
 .c-head h1 { display: block; margin-top: 0; }
 .c-head h1 .grad { display: inline-block; }
 .c-hero { margin-top: 26px; }
-.c-hero .try-title { min-height: 3.9em; font-size: 23px; }
+
+/* The two ways to contribute, at the top of the page. */
+.choices { display: grid; gap: 14px; }
+.choice { position: relative; display: grid; gap: 6px; padding: 24px 58px 24px 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: transform 0.18s ease, border-color 0.18s ease; }
+.choice strong { font-family: var(--font-head); font-size: 21px; line-height: 1.25; }
+.choice span { color: var(--muted); font-size: 14px; }
+.choice::after { content: "→"; position: absolute; right: 24px; top: 50%; color: var(--brand); font-size: 22px; transform: translateY(-50%); transition: transform 0.18s ease; }
+.choice:hover { transform: translateY(-3px); border-color: var(--brand); }
+.choice:hover::after { transform: translate(5px, -50%); }
+.kinds { background: var(--surface); }
 .c-need { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
 
 /* "These topics need you": the topics with the fewest questions. */

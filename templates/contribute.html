@@ -9,25 +9,18 @@
       <div>
         <h1>Teach what you <span class="grad">just learned.</span></h1>
         <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
-        <div class="hero-actions">
-          <a class="btn" href="#write">Write a question</a>
-          <a class="btn btn-ghost" href="{{ site.issue_url() }}" target="_blank" rel="noopener">I only have a question</a>
-        </div>
         <p class="c-need">No git, no fork. Only a free GitHub account.</p>
       </div>
-      <aside class="try-card" id="idea-card" aria-label="An idea to write about" hidden>
-        <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>nobody has answered this yet</span></div>
-        <p class="try-meta" id="idea-meta"></p>
-        <p class="try-title"><span id="idea-title"></span><span class="caret"></span></p>
-        <div class="try-actions">
-          <button class="btn" id="idea-use" type="button">Write this one</button>
-          <button class="btn btn-ghost" id="idea-next" type="button">Another idea</button>
-        </div>
-        <ul id="idea-list" hidden>
-          {% for idea in site.ideas %}<li data-topic-slug="{{ idea.topic }}" data-topic-name="{{ idea.topic_name }}">{{ idea.title }}</li>
-          {% endfor %}
-        </ul>
-      </aside>
+      <div class="choices">
+        <button class="choice" type="button" data-kind="full">
+          <strong>I have a question and its answer</strong>
+          <span>Write both. It goes on the site with your name.</span>
+        </button>
+        <button class="choice" type="button" data-kind="short">
+          <strong>I only have a question</strong>
+          <span>Three short boxes. Someone else can answer it.</span>
+        </button>
+      </div>
     </div>
   </div>
 </section>
@@ -48,6 +41,11 @@
 
 <section class="wrap contribute" id="write">
   <form class="c-form" id="c-form" data-repo="{{ site.repo }}" novalidate>
+    <div class="segmented kinds" role="radiogroup" aria-label="What do you have?">
+      <label><input type="radio" name="kind" value="full" checked><span>Question and answer</span></label>
+      <label><input type="radio" name="kind" value="short"><span>Only a question</span></label>
+    </div>
+
     <div class="c-step" data-step="topic">
       <h2><span class="step-n">01</span>Where does it belong?</h2>
       <div class="topic-chips" role="radiogroup" aria-label="Topic">
@@ -78,7 +76,7 @@
           <button type="button" data-starter="What happens when … ?">What happens when …</button>
         </div>
       </div>
-      <div class="field-row">
+      <div class="field-row" data-full>
         <fieldset class="field">
           <legend>Difficulty</legend>
           <div class="segmented">
@@ -98,7 +96,7 @@
       </div>
     </div>
 
-    <div class="c-step" data-step="answer">
+    <div class="c-step" data-step="answer" data-full>
       <h2><span class="step-n">03</span>The answer</h2>
       <p class="c-hint">Start with the short answer. Then the problem it solves, how it works with one real example, and a common mistake.</p>
       <div class="editor">
@@ -129,26 +127,26 @@ What people usually get wrong, and why.
 
     <div class="c-step" data-step="why">
       <h2><span class="step-n">04</span>Why this question?</h2>
-      <p class="c-hint">One short line each, and all four different. This is what tells a good question from one the site already has.</p>
+      <p class="c-hint" data-full>One short line each, and all four different. This is what tells a good question from one the site already has.</p>
       <div class="field">
         <div class="label-row"><label for="c-why-reason">Why does this question need to exist?</label><span class="why-state" id="c-why-reason-state"></span></div>
         <textarea id="c-why-reason" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-reason-state" placeholder="People know the rule but not the problem it solves."></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-full>
         <div class="label-row"><label for="c-why-satisfies">What does it cover in this topic?</label><span class="why-state" id="c-why-satisfies-state"></span></div>
         <textarea id="c-why-satisfies" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-satisfies-state" placeholder="Knowing when memory can be given back."></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-full>
         <div class="label-row"><label for="c-why-adds">What can the reader do afterwards?</label><span class="why-state" id="c-why-adds-state"></span></div>
         <textarea id="c-why-adds" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-adds-state" placeholder="They can explain a crash instead of guessing."></textarea>
       </div>
-      <div class="field">
+      <div class="field" data-full>
         <div class="label-row"><label for="c-why-importance">What would be missing without it?</label><span class="why-state" id="c-why-importance-state"></span></div>
         <textarea id="c-why-importance" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-importance-state" placeholder="The other questions would assume something nobody explained."></textarea>
       </div>
     </div>
 
-    <div class="c-step" data-step="author">
+    <div class="c-step" data-step="author" data-full>
       <h2><span class="step-n">05</span>Your credit</h2>
       <div class="field">
         <label for="c-author">Your name or GitHub username</label>
@@ -165,10 +163,10 @@ What people usually get wrong, and why.
 
     <div class="c-actions">
       <button class="btn" id="c-send" type="submit">Send for approval <kbd>Ctrl</kbd> <kbd>Enter</kbd></button>
-      <button class="btn btn-ghost" type="button" id="c-copy">Copy the file</button>
+      <button class="btn btn-ghost" type="button" id="c-copy" data-full>Copy the file</button>
       <button class="link-btn" type="button" id="c-clear">Clear form</button>
     </div>
-    <p class="c-note">Sending opens GitHub with everything filled in. Press the button there and you are done. You need a free GitHub account, but no git and no fork. Your draft is saved in this browser while you type. Only have a question and no answer? <a href="{{ site.issue_url() }}">Suggest it here instead.</a></p>
+    <p class="c-note">Sending opens GitHub with everything filled in. Press the button there and you are done. You need a free GitHub account, but no git and no fork. Your draft is saved in this browser while you type.</p>
   </form>
 
   <aside class="c-side">
@@ -193,20 +191,20 @@ What people usually get wrong, and why.
       <div class="try-top">
         <span class="try-dots"><i></i><i></i><i></i></span>
         <span class="c-path" id="c-path">content/</span>
-        <span class="tabs">
+        <span class="tabs" data-full>
           <button class="tab is-active" type="button" data-tab="look">Preview</button>
           <button class="tab" type="button" data-tab="file">File</button>
         </span>
       </div>
       <div class="c-look" id="c-look">
-        <div class="q-meta"><span class="pill pill-easy" id="p-difficulty">Easy</span><span class="q-topic" id="p-topic"></span></div>
+        <div class="q-meta"><span class="pill pill-easy" id="p-difficulty" data-full>Easy</span><span class="q-topic" id="p-topic"></span></div>
         <h3 class="p-title" id="p-title"></h3>
         <div class="prose" id="p-question"></div>
-        <div class="p-answer">
+        <div class="p-answer" data-full>
           <span class="p-answer-label">Answer</span>
           <div class="prose" id="p-answer"></div>
         </div>
-        <p class="q-foot">Written by <strong id="p-author"></strong></p>
+        <p class="q-foot" data-full>Written by <strong id="p-author"></strong></p>
       </div>
       <pre id="c-file" hidden><code id="c-preview"></code></pre>
     </div>

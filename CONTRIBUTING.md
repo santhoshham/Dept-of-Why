@@ -10,7 +10,7 @@ Once a maintainer approves the issue, an automatic check runs and the question b
 
 Found a mistake in an answer? Press **Fix this answer** at the bottom of the question.
 
-Only have a question and no answer? Open a "Suggest a question" issue on GitHub instead; someone else can write the answer.
+Only have a question and no answer? Choose **Only a question** in the same form; someone else can write the answer.
 
 ## By hand: open a pull request
 
