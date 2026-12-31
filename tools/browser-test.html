@@ -41,6 +41,35 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     let d = await load("/");
     check("home: one card per topic", d.querySelectorAll(".topic-card").length === TOPICS, d.querySelectorAll(".topic-card").length);
     check("home: try card shows question of the day", await waitFor(() => !d.getElementById("try-card").hidden && d.getElementById("try-title").textContent.length > 8));
+    {
+      // The three machines: known results, so a wrong sum is noticed.
+      const el = (id) => d.getElementById(id), tab = (id) => el("hood-tab-" + id).click();
+      check("hood: shown, with one machine open", await waitFor(() => !el("hood").hidden) && [...d.querySelectorAll(".hood-panel")].filter((p) => !p.hidden).length === 1);
+      type(el("hash-key"), "cat");
+      check("hood: the hash of cat is the one Java gives", el("hash-number").textContent === "98,262" && el("hash-place").textContent === "shelf 6" && d.querySelectorAll(".hash-shelf.is-target").length === 1 && d.querySelector(".hash-shelf.is-target .hash-index").textContent === "6", el("hash-number").textContent);
+      const put = (word) => { type(el("hash-key"), word); el("hash-form").requestSubmit(); };
+      put("cat");
+      check("hood: a word is found again, not stored twice", /already there/.test(el("hash-say").textContent) && [...d.querySelectorAll(".hash-word")].filter((w) => w.textContent === "cat").length === 1);
+      put("k");
+      put("s");
+      check("hood: two words on one shelf are called a collision", /Collision/.test(el("hash-say").textContent), el("hash-say").textContent);
+      put("<b>x</b>");
+      check("hood: typed text stays text", !d.querySelector(".hash-word b"));
+      for (let i = 0; i < 20; i++) put("w" + i);
+      check("hood: it never fills up", d.querySelectorAll(".hash-word").length <= 12 && d.querySelectorAll(".hash-word").length > 0);
+      tab("array");
+      d.querySelectorAll(".array-box")[3].click();
+      check("hood: the address of index 3", el("array-sum").textContent === "1000 + 3 × 4 = 1012" && !el("hood-array").hidden && el("hood-hash").hidden);
+      tab("float");
+      check("hood: 0.1 + 0.2 is not 0.3", /0\.1 \+ 0\.2 == 0\.3 is false/.test(el("float-say").textContent) && d.querySelectorAll("#float-kept dd")[2].textContent.startsWith("0.3000000000000000444"));
+      type(el("float-b"), "4");
+      check("hood: 0.1 + 0.4 is 0.5", /0\.1 \+ 0\.4 == 0\.5 is true/.test(el("float-say").textContent));
+      f.style.width = "360px";
+      check("hood: nothing is cut off on a phone", ["hash", "array", "float"].every((name) => { tab(name); const p = el("hood-" + name); return p.scrollWidth <= p.clientWidth && p.getBoundingClientRect().right <= 360; }));
+      f.style.width = "1280px";
+      check("hood: every link leads somewhere", (await Promise.all([...d.querySelectorAll(".hood-more")].map((a) => fetch(a.getAttribute("href"))))).every((r) => r.ok));
+      check("home: every topic has a drawing and a question of its own", [...d.querySelectorAll(".topic-card")].every((c) => c.querySelector("svg.topic-icon > *") && c.querySelector(".topic-asks").textContent.length > 10));
+    }
     check("home: label is question of the day", d.getElementById("try-label").textContent === "question of the day");
     const firstHref = d.getElementById("try-go").getAttribute("href");
     d.getElementById("try-shuffle").click();

@@ -6,7 +6,7 @@
     <div class="hero-copy">
     <p class="eyebrow">Free · Open to everyone · Built by learners</p>
     <h1>How things work,<br><span class="grad">under the hood.</span></h1>
-    <p class="lead">Technical questions on languages, operating systems, networks, databases and more, each with a detailed answer. For students, people preparing for interviews, and anyone who wants to learn. Try the question yourself, then open the explanation.</p>
+    <p class="lead">Technical questions about languages, operating systems, networks, databases and more. Try each one yourself, then open a detailed explanation. For students, interviews, and anyone who keeps asking why.</p>
     <div class="hero-actions">
       <a class="btn" href="#topics">Start practising</a>
       <a class="btn btn-ghost" href="/contribute/">Add a question</a>
@@ -37,25 +37,67 @@
   </a>
 </section>
 
-<section class="wrap steps">
-  <div class="step"><span class="step-n">01</span><h3>Read the question</h3><p>The answer stays hidden until you ask for it.</p></div>
-  <div class="step"><span class="step-n">02</span><h3>Answer it yourself</h3><p>Say it out loud, as if you were explaining it to a friend.</p></div>
-  <div class="step"><span class="step-n">03</span><h3>Reveal and mark</h3><p>Compare with the write-up, then mark it done or to revise.</p></div>
+<section class="wrap hood" id="hood" hidden>
+  <h2 class="section-title">Open the hood</h2>
+  <p class="section-sub">Three small machines. Touch them and see why they work the way they do.</p>
+  <div class="hood-box">
+    <div class="hood-tabs" role="tablist" aria-label="Choose a machine">
+      <button type="button" role="tab" id="hood-tab-hash" aria-controls="hood-hash" aria-selected="true">Where does a hash table put your key?</button>
+      <button type="button" role="tab" id="hood-tab-array" aria-controls="hood-array" aria-selected="false" tabindex="-1">Why do arrays start at 0?</button>
+      <button type="button" role="tab" id="hood-tab-float" aria-controls="hood-float" aria-selected="false" tabindex="-1">Why is 0.1 + 0.2 not 0.3?</button>
+    </div>
+
+    <div class="hood-panel" role="tabpanel" id="hood-hash" aria-labelledby="hood-tab-hash">
+      <form class="hood-form" id="hash-form">
+        <label for="hash-key">Type any word</label>
+        <div><input id="hash-key" type="text" maxlength="12" value="why" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn btn-small" type="submit">Put it in</button></div>
+      </form>
+      <p class="hash-sum"><span class="hash-letters" id="hash-letters"></span><span>→ <b id="hash-number"></b></span><span>÷ 8, keep the rest → <b id="hash-place"></b></span></p>
+      <ol class="hash-shelves" id="hash-shelves" start="0"></ol>
+      <p class="hood-say" id="hash-say" role="status"></p>
+      <a class="hood-more" href="/dsa/how-a-hash-table-finds-a-key/">Read how it finds a key without searching →</a>
+    </div>
+
+    <div class="hood-panel" role="tabpanel" id="hood-array" aria-labelledby="hood-tab-array" hidden>
+      <p class="hood-ask">The array starts at address 1000, and every number takes 4 bytes. Pick a box.</p>
+      <div class="array-boxes" id="array-boxes"></div>
+      <p class="array-sum" id="array-sum"></p>
+      <p class="hood-say" id="array-say" role="status"></p>
+      <a class="hood-more" href="/dsa/why-arrays-start-at-zero/">Read the whole story →</a>
+    </div>
+
+    <div class="hood-panel" role="tabpanel" id="hood-float" aria-labelledby="hood-tab-float" hidden>
+      <div class="float-dials">
+        <label>First number <b id="float-a-text"></b><input type="range" id="float-a" min="1" max="9" value="1"></label>
+        <label>Second number <b id="float-b-text"></b><input type="range" id="float-b" min="1" max="9" value="2"></label>
+      </div>
+      <dl class="float-kept" id="float-kept"></dl>
+      <p class="hood-say" id="float-say" role="status"></p>
+      <a class="hood-more" href="/basics/why-0-1-plus-0-2-is-not-0-3/">Read why the computer cannot store 0.1 →</a>
+    </div>
+  </div>
 </section>
 
 <section class="wrap" id="topics">
   <h2 class="section-title">Topics</h2>
-  <div class="topic-grid">
+  <div class="topic-grid topic-grid-home">
     {% for t in site.topics %}
     <a class="topic-card" href="/{{ t.slug }}/" data-topic="{{ t.slug }}" data-count="{{ t.questions.len() }}">
-      <span class="topic-dot"></span>
+      {% include "topic-icon.html" %}
       <h3>{{ t.name }}</h3>
       <p>{{ t.description }}</p>
+      {% if let Some(q) = t.sample() %}<q class="topic-asks">{{ q.title }}</q>{% endif %}
       <div class="progress"><span class="progress-bar"></span></div>
       <span class="progress-label">{{ t.questions.len() }} questions</span>
     </a>
     {% endfor %}
   </div>
+</section>
+
+<section class="wrap steps">
+  <div class="step"><span class="step-n">01</span><h3>Read the question</h3><p>The answer stays hidden until you ask for it.</p></div>
+  <div class="step"><span class="step-n">02</span><h3>Answer it yourself</h3><p>Say it out loud, as if you were explaining it to a friend.</p></div>
+  <div class="step"><span class="step-n">03</span><h3>Reveal and mark</h3><p>Compare with the write-up, then mark it done or to revise.</p></div>
 </section>
 
 <section class="wrap">
@@ -77,3 +119,4 @@
   </div>
 </section>
 {% endblock %}
+{% block scripts %}<script src="/hood.js?v={{ site.version }}" defer></script>{% endblock %}

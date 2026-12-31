@@ -391,6 +391,23 @@
     outline.hidden = parts.length < 3;
   }
 
+  // ----- Question page: how far you are in the open answer -----
+  var answerBox = document.querySelector("details.answer");
+  if (answerBox) {
+    var readBar = document.createElement("span");
+    readBar.className = "read-bar";
+    readBar.setAttribute("aria-hidden", "true");
+    document.querySelector(".nav").appendChild(readBar);
+    var paintRead = function () {
+      var box = document.getElementById("answer-text").getBoundingClientRect();
+      var share = answerBox.open && box.height ? (window.innerHeight - box.top) / box.height : 0;
+      readBar.style.transform = "scaleX(" + Math.max(0, Math.min(1, share)) + ")";
+    };
+    window.addEventListener("scroll", paintRead, { passive: true });
+    window.addEventListener("resize", paintRead);
+    answerBox.addEventListener("toggle", paintRead);
+  }
+
   // ----- Small screens: the menu button opens the list of links -----
   var menuButton = document.getElementById("menu-toggle");
   var navBar = document.querySelector(".nav");

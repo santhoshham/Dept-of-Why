@@ -57,6 +57,13 @@ pub struct Topic {
     pub questions: Vec<Question>,
 }
 
+impl Topic {
+    /// One question to show on the topic's card: the shortest important one.
+    pub fn sample(&self) -> Option<&Question> {
+        self.questions.iter().min_by_key(|q| (!q.important, q.title.chars().count()))
+    }
+}
+
 pub struct Question {
     /// `<topic>/<slug>`: the page URL and the key used for progress tracking.
     pub id: String,
