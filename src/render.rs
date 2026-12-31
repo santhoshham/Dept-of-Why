@@ -56,7 +56,6 @@ struct TagPage<'a> {
 #[template(path = "contribute.html")]
 struct ContributePage<'a> {
     site: &'a Site,
-    contributors: usize,
 }
 
 #[derive(Template)]
@@ -113,7 +112,7 @@ pub fn build(site: &Site, root: &Path) -> Result<usize> {
     write_page(&dist.join("index.html"), &index.render()?)?;
     pages += 1;
 
-    let contribute = ContributePage { site, contributors: site.contributors().len() };
+    let contribute = ContributePage { site };
     write_page(&dist.join("contribute").join("index.html"), &contribute.render()?)?;
     let whys = site
         .topics

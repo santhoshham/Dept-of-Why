@@ -453,31 +453,36 @@
     paintNavProgress();
   });
 
+  // Types a text out letter by letter.
+  var typingTimer = null;
+  function typeOut(element, text) {
+    clearInterval(typingTimer);
+    if (reducedMotion) {
+      element.textContent = text;
+      return;
+    }
+    var shown = 0;
+    element.textContent = "";
+    typingTimer = setInterval(function () {
+      shown += 1;
+      element.textContent = text.slice(0, shown);
+      if (shown >= text.length) clearInterval(typingTimer);
+    }, 24);
+  }
+
   // ----- Home page: the "try one now" card -----
   var tryCard = document.getElementById("try-card");
   if (tryCard) {
     var tryTitle = document.getElementById("try-title");
     var tryMeta = document.getElementById("try-meta");
     var tryGo = document.getElementById("try-go");
-    var typingTimer = null;
     var current = null;
 
     function showQuestion(q) {
       current = q;
       tryMeta.textContent = q.topic + " · " + q.difficulty;
       tryGo.href = "/" + q.id + "/";
-      clearInterval(typingTimer);
-      if (reducedMotion) {
-        tryTitle.textContent = q.title;
-        return;
-      }
-      var shown = 0;
-      tryTitle.textContent = "";
-      typingTimer = setInterval(function () {
-        shown += 1;
-        tryTitle.textContent = q.title.slice(0, shown);
-        if (shown >= q.title.length) clearInterval(typingTimer);
-      }, 24);
+      typeOut(tryTitle, q.title);
     }
 
     loadIndex().then(function (list) {
@@ -543,6 +548,8 @@
       animation.onfinish = dot.remove.bind(dot);
     }
   }
+
+  store.burst = burst; // also used by contribute.js
 
   // ----- The cat, in the corner of any page. One message at a time. -----
   var catBox = null;
@@ -819,7 +826,7 @@
       },
       { threshold: 0, rootMargin: "0px 0px -8% 0px" }
     );
-    // Sections that start hidden (such as the "Use git" tab) are left alone.
+    // Sections that start hidden are left alone.
     document.querySelectorAll("main > section:not(.hero):not(.topic-head):not([hidden])").forEach(function (section) {
       section.classList.add("reveal");
       observer.observe(section);

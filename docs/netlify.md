@@ -35,6 +35,8 @@ Questions from the form on the site arrive as issues with the label `new-questio
 
 If the file has a mistake, a comment on the issue says what it is and the label is taken off again. Once the text is corrected, add the label again.
 
+Issues with the label `question-suggestion` are questions without an answer. They never become a pull request. Write the answer yourself with the form on the site, or leave the issue open for someone else.
+
 Issues with the label `fix` report a mistake in an answer. Correct it with the Edit link in `/admin/`, then close the issue.
 
 This needs one setting, under Settings, Actions, General: **Allow GitHub Actions to create and approve pull requests**.

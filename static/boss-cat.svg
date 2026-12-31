@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132" stroke-linecap="round" stroke-linejoin="round">
   <!-- Drawn for Dept of Why. -->
-  <rect width="132" height="132" fill="#d4895c"/>
+  <rect width="132" height="132" fill="#ee7b36"/>
   <path d="M8 132c0-24 16-38 40-42h36c24 4 40 18 40 42z" fill="#0a0a0a"/>
   <path d="M46 88h40l-20 44z" fill="#f6f5f1"/>
-  <path d="m61 100 5-4 5 4-2 6 5 20-8 6-8-6 5-20z" fill="#9a5228"/>
+  <path d="m61 100 5-4 5 4-2 6 5 20-8 6-8-6 5-20z" fill="#a84a14"/>
   <path d="M46 88 34 104l12 3-3 6 20 19M86 88l12 16-12 3 3 6-20 19" fill="#0a0a0a" stroke="#3a3a3a" stroke-width="2"/>
   <path d="M33 54 32 18l22 16zM99 54l1-36-22 16z" fill="#5f5e59"/>
   <path d="m37 38-1-12 10 7zM95 38l1-12-10 7z" fill="#0a0a0a"/>

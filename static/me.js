@@ -192,5 +192,26 @@
   paintDays();
   document.addEventListener("devv:progress", paintDays);
 
-  store.loadQuestions().then(render);
+  // Somebody new sees one clear first step instead of zeros and empty boxes.
+  function paintStart(index) {
+    var isNew = ![store.allProgress(), store.allNotes(), store.allSeen(), store.allSaved(), store.allDays()].some(function (saved) {
+      return Object.keys(saved).length > 0;
+    });
+    byId("me-start").hidden = !isNew;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-has-progress]"), function (section) {
+      section.hidden = isNew;
+    });
+    var good = index.filter(function (q) {
+      return q.important && q.difficulty.toLowerCase() === "easy";
+    });
+    if (!isNew || !good.length) return;
+    var first = good[Math.floor(Math.random() * good.length)];
+    byId("me-start-title").textContent = first.title;
+    byId("me-start-go").href = "/" + first.id + "/";
+  }
+
+  store.loadQuestions().then(function (index) {
+    render(index);
+    paintStart(index);
+  });
 })();

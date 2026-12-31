@@ -61,7 +61,7 @@
     <textarea id="notes-text" rows="5" maxlength="4000" aria-label="My notes" placeholder="Write what you want to remember. Only you can see this: it is saved in this browser."></textarea>
   </details>
 
-  <p class="q-foot">Written by <strong>{{ q.author }}</strong> · Found a mistake? <a href="{{ fix_url }}">Fix this answer</a></p>
+  <p class="q-foot">Written by <strong>{{ q.author }}</strong> · Found a mistake? <a href="{{ fix_url }}" target="_blank" rel="noopener">Fix this answer</a></p>
 
   {% if !related.is_empty() %}
   <section class="related">

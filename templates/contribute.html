@@ -5,27 +5,51 @@
   <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
   <div class="wrap">
     <a class="crumb" href="/">← Home</a>
-    <p class="eyebrow">Open to everyone</p>
-    <h1>Teach what you <span class="grad">just learned.</span></h1>
-    <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
-    <dl class="stats">
-      <div><dt>{{ site.total_questions() }}</dt><dd>questions so far</dd></div>
-      <div><dt>{{ contributors }}</dt><dd>contributors</dd></div>
-      <div><dt>{{ site.topics.len() }}</dt><dd>topics</dd></div>
-    </dl>
-    <div class="mode" role="tablist" aria-label="How do you want to contribute?">
-      <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="form">Use the form</button>
-      <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="git">Use git <span class="optional">for developers</span></button>
+    <div class="hero-grid c-hero">
+      <div>
+        <h1>Teach what you <span class="grad">just learned.</span></h1>
+        <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
+        <p class="c-need">No git, no fork. Only a free GitHub account.</p>
+      </div>
+      <div class="choices">
+        <button class="choice" type="button" data-kind="full">
+          <strong>I have a question and its answer</strong>
+          <span>Write both. It goes on the site with your name.</span>
+        </button>
+        <button class="choice" type="button" data-kind="short">
+          <strong>I only have a question</strong>
+          <span>Three short boxes. Someone else can answer it.</span>
+        </button>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="wrap contribute" id="mode-form">
+<section class="wrap quiet">
+  <h2 class="section-title">These topics need you</h2>
+  <p class="section-sub">They have the fewest questions. One from you makes a real difference.</p>
+  <div class="topic-grid">
+    {% for t in site.quiet_topics() %}
+    <button class="topic-card" type="button" data-pick="{{ t.slug }}">
+      <span class="quiet-top"><strong>{{ t.name }}</strong><span class="quiet-number"><span class="quiet-count">{{ t.questions.len() }}</span>question{% if t.questions.len() != 1 %}s{% endif %}</span></span>
+      <span class="progress"><span class="progress-bar" data-share="{{ site.fullness(t) }}"></span></span>
+      <span class="quiet-go">Write for {{ t.name }} →</span>
+    </button>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap contribute" id="write">
   <form class="c-form" id="c-form" data-repo="{{ site.repo }}" novalidate>
-    <div class="c-step">
+    <div class="segmented kinds" role="radiogroup" aria-label="What do you have?">
+      <label><input type="radio" name="kind" value="full" checked><span>Question and answer</span></label>
+      <label><input type="radio" name="kind" value="short"><span>Only a question</span></label>
+    </div>
+
+    <div class="c-step" data-step="topic">
       <h2><span class="step-n">01</span>Where does it belong?</h2>
       <div class="topic-chips" role="radiogroup" aria-label="Topic">
-        {% for t in site.topics %}<label class="pick"><input type="radio" name="topic" value="{{ t.slug }}"{% if loop.first %} checked{% endif %}><span>{{ t.name }}</span></label>{% endfor %}
+        {% for t in site.topics %}<label class="pick"><input type="radio" name="topic" value="{{ t.slug }}"><span>{{ t.name }}</span></label>{% endfor %}
         <label class="pick pick-new"><input type="radio" name="topic" value="__new"><span>+ New topic</span></label>
       </div>
       <div class="new-topic" id="c-new-topic" hidden>
@@ -40,13 +64,19 @@
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="title question">
       <h2><span class="step-n">02</span>The question</h2>
       <div class="field">
         <label for="c-title">Title</label>
         <input id="c-title" type="text" maxlength="120" placeholder="How does a HashMap store its entries?">
+        <div class="starters" role="group" aria-label="Start your title with">
+          <span>Start with</span>
+          <button type="button" data-starter="Why does … ?">Why does …</button>
+          <button type="button" data-starter="How does … work inside?">How does … work</button>
+          <button type="button" data-starter="What happens when … ?">What happens when …</button>
+        </div>
       </div>
-      <div class="field-row">
+      <div class="field-row" data-full>
         <fieldset class="field">
           <legend>Difficulty</legend>
           <div class="segmented">
@@ -56,7 +86,7 @@
           </div>
         </fieldset>
         <div class="field">
-          <label for="c-tags">Tags <span class="optional">optional, comma separated</span></label>
+          <label for="c-tags">Tags <span class="optional">optional, up to 8, with commas</span></label>
           <input id="c-tags" type="text" placeholder="collections, hashing">
         </div>
       </div>
@@ -66,16 +96,17 @@
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="answer" data-full>
       <h2><span class="step-n">03</span>The answer</h2>
+      <p class="c-hint">Start with the short answer. Then the problem it solves, how it works with one real example, and a common mistake.</p>
       <div class="editor">
         <div class="toolbar" role="toolbar" aria-label="Formatting">
-          <button type="button" data-md="heading" title="Section heading">## heading</button>
-          <button type="button" data-md="bold" title="Bold">**bold**</button>
-          <button type="button" data-md="code" title="Inline code">`code`</button>
-          <button type="button" data-md="block" title="Code block">``` block</button>
-          <button type="button" data-md="list" title="List item">- list</button>
-          <button type="button" data-md="table" title="Table">| table</button>
+          <button type="button" data-md="heading" title="Section heading">Heading</button>
+          <button type="button" data-md="bold" title="Bold"><b>Bold</b></button>
+          <button type="button" data-md="code" title="Inline code">Code</button>
+          <button type="button" data-md="block" title="Code block">Code block</button>
+          <button type="button" data-md="list" title="List item">List</button>
+          <button type="button" data-md="table" title="Table">Table</button>
           <span class="count" id="c-count">0 words</span>
         </div>
         <textarea id="c-answer" rows="13" aria-label="The answer" placeholder="**Short answer:** two or three sentences that answer the question directly.
@@ -94,28 +125,28 @@ What people usually get wrong, and why.
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="why">
       <h2><span class="step-n">04</span>Why this question?</h2>
-      <p class="c-hint">No question goes up without a reason. One sentence each. If this is hard to fill in, the question may need to be sharper, or it may already be covered by another one.</p>
+      <p class="c-hint" data-full>One short line each, and all four different. This is what tells a good question from one the site already has.</p>
       <div class="field">
-        <label for="c-why-reason">Why does this question need to exist?</label>
-        <input id="c-why-reason" type="text" maxlength="300" placeholder="People know the rule but not the problem it solves.">
+        <div class="label-row"><label for="c-why-reason">Why does this question need to exist?</label><span class="why-state" id="c-why-reason-state"></span></div>
+        <textarea id="c-why-reason" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-reason-state" placeholder="People know the rule but not the problem it solves."></textarea>
       </div>
-      <div class="field">
-        <label for="c-why-satisfies">What does it cover in this topic?</label>
-        <input id="c-why-satisfies" type="text" maxlength="300" placeholder="Knowing when memory can be given back.">
+      <div class="field" data-full>
+        <div class="label-row"><label for="c-why-satisfies">What does it cover in this topic?</label><span class="why-state" id="c-why-satisfies-state"></span></div>
+        <textarea id="c-why-satisfies" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-satisfies-state" placeholder="Knowing when memory can be given back."></textarea>
       </div>
-      <div class="field">
-        <label for="c-why-adds">What can the reader do afterwards?</label>
-        <input id="c-why-adds" type="text" maxlength="300" placeholder="They can explain a crash instead of guessing.">
+      <div class="field" data-full>
+        <div class="label-row"><label for="c-why-adds">What can the reader do afterwards?</label><span class="why-state" id="c-why-adds-state"></span></div>
+        <textarea id="c-why-adds" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-adds-state" placeholder="They can explain a crash instead of guessing."></textarea>
       </div>
-      <div class="field">
-        <label for="c-why-importance">What would be missing without it?</label>
-        <input id="c-why-importance" type="text" maxlength="300" placeholder="The other questions would assume something nobody explained.">
+      <div class="field" data-full>
+        <div class="label-row"><label for="c-why-importance">What would be missing without it?</label><span class="why-state" id="c-why-importance-state"></span></div>
+        <textarea id="c-why-importance" class="why-text" rows="2" maxlength="300" aria-describedby="c-why-importance-state" placeholder="The other questions would assume something nobody explained."></textarea>
       </div>
     </div>
 
-    <div class="c-step">
+    <div class="c-step" data-step="author" data-full>
       <h2><span class="step-n">05</span>Your credit</h2>
       <div class="field">
         <label for="c-author">Your name or GitHub username</label>
@@ -125,115 +156,59 @@ What people usually get wrong, and why.
 
     <p class="c-error" id="c-error" role="status" hidden></p>
 
+    <button class="next-bar" id="next-bar" type="button">
+      <span class="next-text"><strong id="next-count"></strong><span id="next-label"></span></span>
+      <span class="progress"><span class="progress-bar" id="next-fill"></span></span>
+    </button>
+
     <div class="c-actions">
-      <button class="btn" type="submit">Send for approval <kbd>Ctrl</kbd> <kbd>Enter</kbd></button>
-      <button class="btn btn-ghost" type="button" id="c-copy">Copy the file</button>
+      <button class="btn" id="c-send" type="submit">Send for approval <kbd>Ctrl</kbd> <kbd>Enter</kbd></button>
+      <button class="btn btn-ghost" type="button" id="c-copy" data-full>Copy the file</button>
       <button class="link-btn" type="button" id="c-clear">Clear form</button>
     </div>
-    <p class="c-note">Sending opens GitHub with everything filled in. Press the button there and you are done. You need a free GitHub account, but no git and no fork. Your draft is saved in this browser while you type. Only have a question and no answer? <a href="{{ site.issue_url() }}">Suggest it here instead.</a></p>
+    <p class="c-note">Sending opens GitHub with everything filled in. Press the button there and you are done. You need a free GitHub account, but no git and no fork. Your draft is saved in this browser while you type.</p>
   </form>
 
   <aside class="c-side">
+    <div class="ready" id="ready">
+      <div class="guide">
+        <span class="guide-face" id="guide-face"><img class="guide-waiting" src="/reaper.svg?v={{ site.version }}" width="72" height="72" alt=""><img class="guide-ready" src="/reaper-ready.svg?v={{ site.version }}" width="72" height="72" alt=""></span>
+        <p class="guide-line" id="guide-line"></p>
+      </div>
+      <div class="ready-top"><span>Ready to send</span><span id="ready-count">0 / 6</span></div>
+      <div class="progress"><span class="progress-bar" id="ready-bar"></span></div>
+      <ul class="ready-list">
+        <li data-check="topic"><button type="button" data-next="the topic">Topic chosen</button></li>
+        <li data-check="title"><button type="button" data-next="the title">Question title</button></li>
+        <li data-check="question"><button type="button" data-next="the question">Question written</button></li>
+        <li data-check="answer"><button type="button" data-next="the answer">Answer written</button></li>
+        <li data-check="why"><button type="button" data-next="why it matters">Why it matters</button></li>
+        <li data-check="author"><button type="button" data-next="your name">Your name</button></li>
+      </ul>
+    </div>
+
     <div class="c-preview">
       <div class="try-top">
         <span class="try-dots"><i></i><i></i><i></i></span>
         <span class="c-path" id="c-path">content/</span>
-        <span class="tabs">
+        <span class="tabs" data-full>
           <button class="tab is-active" type="button" data-tab="look">Preview</button>
           <button class="tab" type="button" data-tab="file">File</button>
         </span>
       </div>
       <div class="c-look" id="c-look">
-        <div class="q-meta"><span class="pill pill-easy" id="p-difficulty">Easy</span><span class="q-topic" id="p-topic"></span></div>
+        <div class="q-meta"><span class="pill pill-easy" id="p-difficulty" data-full>Easy</span><span class="q-topic" id="p-topic"></span></div>
         <h3 class="p-title" id="p-title"></h3>
         <div class="prose" id="p-question"></div>
-        <div class="p-answer">
+        <div class="p-answer" data-full>
           <span class="p-answer-label">Answer</span>
           <div class="prose" id="p-answer"></div>
         </div>
-        <p class="q-foot">Written by <strong id="p-author"></strong></p>
+        <p class="q-foot" data-full>Written by <strong id="p-author"></strong></p>
       </div>
       <pre id="c-file" hidden><code id="c-preview"></code></pre>
     </div>
-
-    <div class="ready" id="ready">
-      <div class="ready-top"><span>Ready to send</span><span id="ready-count">0 / 6</span></div>
-      <div class="progress"><span class="progress-bar" id="ready-bar"></span></div>
-      <ul class="ready-list">
-        <li data-check="topic">Topic chosen</li>
-        <li data-check="title">Question title</li>
-        <li data-check="question">Question written</li>
-        <li data-check="answer">Answer written</li>
-        <li data-check="why">Why it matters</li>
-        <li data-check="author">Your name</li>
-      </ul>
-    </div>
   </aside>
-</section>
-
-<section class="wrap" id="mode-git" hidden>
-  <div class="git-grid">
-    <div class="term">
-      <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>terminal</span><button class="copy-btn" type="button" data-copy="git-cmds">Copy</button></div>
-      <pre><code id="git-cmds"><span class="cm"># only if you like working with git: the form needs none of this
-# 1. fork the repo on GitHub, then clone your fork</span>
-git clone https://github.com/YOUR-USERNAME/YOUR-FORK.git
-cd YOUR-FORK
-git checkout -b add-my-question
-
-<span class="cm"># 2. create content/&lt;topic&gt;/&lt;your-question&gt;.md</span>
-
-<span class="cm"># 3. validate it, and build the site if you want to see it</span>
-cargo run -- check
-cargo run -- build
-
-<span class="cm"># 4. send it</span>
-git add content
-git commit -m "Add question: your title"
-git push origin add-my-question
-<span class="cm"># then open a pull request on GitHub</span></code></pre>
-    </div>
-    <div class="term">
-      <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>content/topic/your-question.md</span><button class="copy-btn" type="button" data-copy="git-file">Copy</button></div>
-      <pre><code id="git-file">+++
-title = "How does X work?"
-difficulty = "easy"
-important = false
-tags = ["tag-one", "tag-two"]
-author = "your-github-username"
-
-[why]
-reason = "Why this question needs to exist."
-satisfies = "What it covers in this topic."
-adds = "What the reader can do afterwards."
-importance = "What would be missing without it."
-+++
-
-The question, as an interviewer would ask it.
-
-&lt;!-- answer --&gt;
-
-**Short answer:** two or three sentences.
-
-## Start from the problem
-What goes wrong without this?
-
-## How it works
-One example with real values, step by step.
-
-## Say it in one breath
-"What you would say out loud."</code></pre>
-    </div>
-  </div>
-  <ul class="c-tips git-rules">
-    <li><strong>File name:</strong> lowercase letters, digits and hyphens. It becomes the page address.</li>
-    <li><strong>difficulty:</strong> exactly <code>easy</code>, <code>medium</code> or <code>hard</code>.</li>
-    <li><strong>New topic:</strong> put the file in a new folder and add <code>topic_name</code> and <code>topic_description</code> to the header.</li>
-    <li><strong>The check fails on:</strong> a missing header field, a missing or empty <code>[why]</code> block, an empty question or answer, a duplicate title, or an unknown header field.</li>
-    <li><strong>Ask how or why:</strong> questions about how things work inside. No coding problems to solve; other sites already have those.</li>
-    <li><strong>Write it to teach:</strong> short answer first, every term explained, one worked example, every table cell filled. <code>content/os/race-condition.md</code> is the model.</li>
-    <li><strong>Not allowed:</strong> raw HTML (it shows as plain text) and pictures hosted on other sites.</li>
-  </ul>
 </section>
 
 <section class="wrap">

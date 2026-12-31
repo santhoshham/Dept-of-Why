@@ -175,9 +175,18 @@ impl Site {
         counts
     }
 
-    /// GitHub form for people who have a question but no answer to go with it.
-    pub fn issue_url(&self) -> String {
-        format!("{}/issues/new?template=suggest-question.yml", self.repo)
+    /// The three topics with the fewest questions, smallest first.
+    pub fn quiet_topics(&self) -> Vec<&Topic> {
+        let mut topics: Vec<&Topic> = self.topics.iter().collect();
+        topics.sort_by_key(|topic| topic.questions.len());
+        topics.truncate(3);
+        topics
+    }
+
+    /// How full a topic is compared with the biggest one, in percent.
+    pub fn fullness(&self, topic: &Topic) -> usize {
+        let most = self.topics.iter().map(|t| t.questions.len()).max().unwrap_or(1).max(1);
+        topic.questions.len() * 100 / most
     }
 
     /// GitHub form for reporting a mistake. An issue, because GitHub makes
@@ -221,6 +230,9 @@ pub struct Point {
     pub words: Vec<String>,
 }
 
+/// The shortest line allowed in the `[why]` block. static/contribute.js has the same number.
+const WHY_MIN: usize = 10;
+
 /// Why a question deserves its place, from the `[why]` block in the header.
 /// No question exists without a reason, so all four parts must be filled in.
 #[derive(Deserialize, Clone)]
@@ -244,8 +256,8 @@ fn check_why(why: &Why) -> Result<()> {
         ("importance", &why.importance),
     ];
     for (position, (name, text)) in parts.iter().enumerate() {
-        if text.trim().chars().count() < 20 {
-            bail!("`{name}` in [why] must say something real (at least 20 characters)");
+        if text.trim().chars().count() < WHY_MIN {
+            bail!("`{name}` in [why] must say something real (at least {WHY_MIN} characters)");
         }
         too_long(&format!("`{name}` in [why]"), text, 300)?;
         if parts[..position].iter().any(|(_, other)| normalise(other) == normalise(text)) {
@@ -784,6 +796,7 @@ mod tests {
         let end = GOOD.rfind("+++").unwrap();
         assert!(error_for(&format!("{}{}", &GOOD[..start], &GOOD[end..])).contains("missing the [why] block"));
         assert!(error_for(&GOOD.replace("It covers a real need.", "Useful.")).contains("`satisfies` in [why]"));
+        assert_eq!(error_for(&GOOD.replace("It covers a real need.", "Memory use")), "no error"); // short is fine
         assert!(error_for(&GOOD.replace("It covers a real need.", "It exists for a REASON!")).contains("repeats another part"));
         assert!(error_for(&GOOD.replace("importance", "other")).contains("header is not valid"));
     }

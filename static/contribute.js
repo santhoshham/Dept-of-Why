@@ -7,6 +7,9 @@
 
   var DRAFT_KEY = "devv:draft";
   var NEW_TOPIC = "__new";
+  var shared = window.Devv; // burst, from app.js
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var WHY_MIN = 10; // shortest "Why this question?" line, the same as in src/content.rs
   var MAX_URL = 7000; // longer than this and the file is copied instead of sent in the link
 
   function byId(id) {
@@ -53,6 +56,16 @@
 
   // ----- Reading the form -----
 
+  // "Only a question": no answer, so fewer parts to fill in.
+  function isShort() {
+    return checked("kind").value === "short";
+  }
+
+  // The "Why this question?" lines that are asked for. Only the first one without an answer.
+  function whyParts() {
+    return isShort() ? WHY.slice(0, 1) : WHY;
+  }
+
   // "How does X work?" -> "how-does-x-work"
   function slugify(text) {
     return text
@@ -76,17 +89,23 @@
     return form.querySelector('input[name="' + name + '"]:checked');
   }
 
+  // Nothing is chosen at first, so nobody sends a question to the wrong topic by accident.
+  function topicChoice() {
+    var radio = checked("topic");
+    return radio ? radio.value : "";
+  }
+
   function isNewTopic() {
-    return checked("topic").value === NEW_TOPIC;
+    return topicChoice() === NEW_TOPIC;
   }
 
   function topicSlug() {
-    return isNewTopic() ? slugify(fields.topicName.value) : checked("topic").value;
+    return isNewTopic() ? slugify(fields.topicName.value) : topicChoice();
   }
 
   function topicLabel() {
     if (isNewTopic()) return oneLine(fields.topicName) || "New topic";
-    return checked("topic").nextElementSibling.textContent;
+    return topicChoice() ? checked("topic").nextElementSibling.textContent : "";
   }
 
   function difficulty() {
@@ -99,7 +118,7 @@
 
   // JSON.stringify produces a quoted, escaped string that is also valid TOML.
   function buildFile() {
-    var tags = fields.tags.value.split(",").map(slugify).filter(Boolean);
+    var tags = tagList();
     var lines = [
       "+++",
       "title = " + JSON.stringify(oneLine(fields.title)),
@@ -128,57 +147,114 @@
     return isNewTopic() && (topicValues.indexOf(slug) !== -1 || ["about", "admin", "api", "contribute", "interview", "me", "tag"].indexOf(slug) !== -1);
   }
 
-  // The site's own check refuses the same things: too short, or the same line twice.
-  function whyProblem() {
-    var texts = WHY.map(function (part) {
+  // Lower case, without punctuation: how the site's own check compares two lines.
+  function plain(text) {
+    return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  // For each "Why this question?" line: how many characters are missing, and
+  // whether it repeats an earlier line. The site's own check refuses the same things.
+  function whyLines() {
+    var parts = whyParts();
+    var texts = parts.map(function (part) {
       return oneLine(fields[part[1]]);
     });
-    if (
-      texts.some(function (text) {
-        return text.length < 20;
-      })
-    ) {
-      return "Answer all four \"Why this question?\" lines, with at least 20 characters each.";
-    }
-    var different = texts.filter(function (text, position) {
-      return texts.map(function (t) { return t.toLowerCase(); }).indexOf(text.toLowerCase()) === position;
+    return parts.map(function (part, position) {
+      var text = texts[position];
+      var length = Array.from(text).length;
+      var missing = Math.max(0, WHY_MIN - length);
+      var repeats = !missing && texts.slice(0, position).map(plain).indexOf(plain(text)) !== -1;
+      return { field: fields[part[1]], length: length, missing: missing, repeats: repeats, ok: !missing && !repeats };
     });
-    return different.length === texts.length ? "" : "Two of the \"Why this question?\" lines are the same. Each one answers a different question.";
+  }
+
+  // The first line that still needs work, or undefined.
+  function whyToFix() {
+    return whyLines().filter(function (line) {
+      return !line.ok;
+    })[0];
+  }
+
+  function tagList() {
+    return fields.tags.value.split(",").map(slugify).filter(Boolean);
+  }
+
+  // A title starter that nobody has finished yet, such as "Why does … ?".
+  var starters = Array.prototype.slice.call(form.querySelectorAll("[data-starter]"));
+  function isStarter(title) {
+    return starters.some(function (button) {
+      return button.dataset.starter === title;
+    });
   }
 
   // What the "Ready to send" list ticks off.
   function checks() {
-    return {
-      topic: !isNewTopic() || (!!slugify(fields.topicName.value) && !newTopicExists()),
-      title: !!slugify(fields.title.value),
+    var ok = {
+      topic: !isNewTopic() ? !!topicChoice() : (!!slugify(fields.topicName.value) && !newTopicExists()),
+      title: !!slugify(fields.title.value) && !isStarter(oneLine(fields.title)),
       question: !!body(fields.question),
       answer: !!body(fields.answer),
-      why: !whyProblem(),
+      why: !whyToFix(),
       author: !!oneLine(fields.author),
     };
+    if (isShort()) {
+      delete ok.answer;
+      delete ok.author;
+    }
+    return ok;
   }
 
-  // Returns the first problem with the form, or an empty string when it is ready.
+  // The first problem with the form: what to say, and the field it is about.
+  // Returns null when the form is ready.
   function problem() {
     var ok = checks();
+    function about(field, text) {
+      return { field: field, text: text };
+    }
     if (newTopicExists()) {
-      return topicValues.indexOf(slugify(fields.topicName.value)) !== -1
-        ? "That topic already exists. Pick it from the list instead."
-        : "The site uses that name for one of its own pages. Choose another topic name.";
+      return about(
+        fields.topicName,
+        topicValues.indexOf(slugify(fields.topicName.value)) !== -1
+          ? "That topic already exists. Pick it from the list instead."
+          : "The site uses that name for one of its own pages. Choose another topic name."
+      );
     }
-    if (!ok.topic) return "Give the new topic a name.";
-    if (!ok.title) return "Add a question title.";
+    if (!ok.topic) return about(topicField(), isNewTopic() ? "Give the new topic a name." : "Choose a topic. If none fits, press + New topic.");
+    if (isStarter(oneLine(fields.title))) return about(fields.title, "Finish the title: put your own words in place of the dots.");
+    if (!ok.title) return about(fields.title, "Add a question title.");
     if (existingTitles.indexOf(oneLine(fields.title).toLowerCase()) !== -1) {
-      return "A question with this exact title is already on the site.";
+      return about(fields.title, "A question with this exact title is already on the site.");
     }
-    if (!ok.question) return "Write the question.";
-    if (!ok.answer) return "Write the answer.";
-    if (!ok.why) return whyProblem();
-    if (!ok.author) return "Add your name or GitHub username so you get the credit.";
-    return "";
+    var tags = isShort() ? [] : tagList();
+    if (tags.length > 8) return about(fields.tags, "Use at most 8 tags.");
+    if (tags.some(function (tag) { return tag.length > 30; })) return about(fields.tags, "One tag is longer than 30 characters. Put a comma between tags.");
+    if (!ok.question) return about(fields.question, "Write the question.");
+    if (ok.answer === false) return about(fields.answer, "Write the answer.");
+    var line = whyToFix();
+    if (line) {
+      return about(
+        line.field,
+        line.repeats
+          ? 'Two of the "Why this question?" lines are the same. Each one answers a different question.'
+          : 'Each "Why this question?" line needs at least ' + WHY_MIN + " characters."
+      );
+    }
+    if (ok.author === false) return about(fields.author, "Add your name or GitHub username so you get the credit.");
+    return null;
   }
 
-  function showMessage(message) {
+  // Shows a message above the buttons or, for a problem, right under its field.
+  var badField = null;
+  var messageHome = messageBox.nextElementSibling;
+  function showMessage(message, field) {
+    if (badField) badField.removeAttribute("aria-invalid");
+    badField = field || null;
+    if (badField) {
+      badField.setAttribute("aria-invalid", "true");
+      (badField.closest(".field") || badField.closest(".c-step")).appendChild(messageBox);
+    } else {
+      messageHome.before(messageBox);
+    }
     messageBox.textContent = message;
     messageBox.hidden = !message;
   }
@@ -285,7 +361,22 @@
 
   // ----- Keeping the page in step with the form -----
 
+  // Shows only the parts that belong to the chosen kind, and numbers the steps again.
+  function paintKind() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-full]"), function (part) {
+      part.hidden = isShort();
+    });
+    if (isShort()) showTab("look"); // there is no file to look at
+    var steps = Array.prototype.filter.call(form.querySelectorAll(".c-step"), function (step) {
+      return !step.hidden;
+    });
+    steps.forEach(function (step, position) {
+      step.querySelector(".step-n").textContent = "0" + (position + 1);
+    });
+  }
+
   function refresh() {
+    paintKind();
     newTopicBox.hidden = !isNewTopic();
 
     byId("c-path").textContent = filePath();
@@ -309,20 +400,177 @@
     var done = names.filter(function (name) {
       return ok[name];
     }).length;
+    var parts = document.querySelectorAll("[data-check]");
+    Array.prototype.forEach.call(parts, function (part) {
+      part.hidden = !(part.dataset.check in ok);
+    });
     names.forEach(function (name) {
       document.querySelector('[data-check="' + name + '"]').classList.toggle("is-ok", ok[name]);
     });
     byId("ready-count").textContent = done + " / " + names.length;
     byId("ready-bar").style.width = (done / names.length) * 100 + "%";
     byId("ready").classList.toggle("is-ready", done === names.length);
+    byId("c-send").classList.toggle("is-ready", done === names.length);
+    paintHelp(ok, done, names.length);
 
-    if (!messageBox.hidden) showMessage(problem());
+    Array.prototype.forEach.call(form.querySelectorAll("[data-step]"), function (step) {
+      var finished = step.dataset.step.split(" ").every(function (name) {
+        return ok[name];
+      });
+      step.classList.toggle("is-done", finished);
+    });
+
+    whyLines().forEach(function (line) {
+      var state = byId(line.field.id + "-state");
+      state.classList.toggle("is-ok", line.ok);
+      if (line.ok) state.textContent = "✓ Good";
+      else if (line.repeats) state.textContent = "Same as another line";
+      else if (line.length) state.textContent = line.missing + " more character" + (line.missing === 1 ? "" : "s");
+      else state.textContent = "At least " + WHY_MIN + " characters";
+    });
+
+    // Keep the message only while the same field still has a problem, so it
+    // never jumps to another part of the form while someone is typing.
+    if (!messageBox.hidden) {
+      var current = problem();
+      if (current && current.field === badField) showMessage(current.text, badField);
+      else showMessage("");
+    }
   }
+
+  // ----- The "Ready to send" list takes you to the part it names -----
+
+  function goTo(field) {
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center" });
+  }
+
+  function topicField() {
+    return isNewTopic() ? fields.topicName : checked("topic") || form.querySelector('input[name="topic"]');
+  }
+
+  function goToPart(name) {
+    if (name === "topic") goTo(topicField());
+    else if (name === "why") goTo((whyToFix() || whyLines()[0]).field);
+    else goTo(fields[name]);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-check] button"), function (button) {
+    button.addEventListener("click", function () {
+      goToPart(button.parentNode.dataset.check);
+    });
+  });
+
+  // ----- The Grim Reaper, and on small screens the bar at the bottom -----
+
+  var firstMissing = "";
+  var celebrated = null; // null until the page has been painted once
+
+  function guideLine(ok) {
+    if (!ok.topic) return isNewTopic() ? "A new topic. Name it, mortal." : "I come for your question. Which topic?";
+    if (!ok.title) return "Good. What do you want to ask? Give it a title.";
+    if (!ok.question) return "Good title. Now ask it the way an interviewer would.";
+    if (ok.answer === false) return "Questions die without answers. Save this one.";
+    if (!ok.why) {
+      var left = whyLines().filter(function (line) {
+        return !line.ok;
+      }).length;
+      if (isShort()) return "Why should this question live on?";
+      return left === WHY.length ? "But why? Four short lines. I have time." : left === 1 ? "One more why." : left + " more whys.";
+    }
+    if (ok.author === false) return "Who shall I write in my book?";
+    return "Its time has come. Send it!";
+  }
+
+  function paintHelp(ok, done, total) {
+    firstMissing = Object.keys(ok).filter(function (name) {
+      return !ok[name];
+    })[0];
+    var line = byId("guide-line");
+    var text = guideLine(ok);
+    if (line.textContent !== text) {
+      line.textContent = text;
+      if (celebrated !== null && !reducedMotion && line.animate) {
+        line.animate([{ transform: "translateY(6px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" });
+        byId("guide-face").animate([{ transform: "rotate(-5deg)" }, { transform: "rotate(4deg)" }, { transform: "none" }], { duration: 320 });
+      }
+    }
+
+    byId("next-count").textContent = done + " / " + total;
+    byId("next-label").textContent = firstMissing
+      ? "Next: " + document.querySelector('[data-check="' + firstMissing + '"] button').dataset.next
+      : "Ready to send";
+    byId("next-fill").style.width = (done / total) * 100 + "%";
+
+    // One burst when the last part is finished, not for a draft that was already complete.
+    var ready = !firstMissing;
+    if (celebrated === null) celebrated = ready;
+    else if (ready && !celebrated) {
+      celebrated = true;
+      var bar = byId("next-bar");
+      shared.burst(bar.offsetParent ? bar : byId("guide-face"));
+    }
+  }
+
+  byId("next-bar").addEventListener("click", function () {
+    if (firstMissing) goToPart(firstMissing);
+    else goTo(byId("c-send"));
+  });
+
+  // ----- Quiet topics and title starters -----
+
+  function changed(field) {
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  // Puts a title in the form. Asks first if that would replace someone's own words.
+  function setTitle(text) {
+    var now = oneLine(fields.title);
+    var replaceable = !now || isStarter(now);
+    if (!replaceable && now !== text && !window.confirm("Replace the title you have typed?")) return false;
+    fields.title.value = text;
+    changed(fields.title);
+    return true;
+  }
+
+  function pickTopic(slug) {
+    var radio = form.querySelector('input[name="topic"][value="' + slug + '"]');
+    radio.checked = true;
+    changed(radio);
+  }
+
+  // The two big buttons at the top of the page.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-kind]"), function (button) {
+    button.addEventListener("click", function () {
+      var radio = form.querySelector('input[name="kind"][value="' + button.dataset.kind + '"]');
+      radio.checked = true;
+      changed(radio);
+      byId("write").scrollIntoView();
+      radio.focus({ preventScroll: true });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (card) {
+    card.querySelector("[data-share]").style.width = card.querySelector("[data-share]").dataset.share + "%";
+    card.addEventListener("click", function () {
+      pickTopic(card.dataset.pick);
+      goTo(fields.title);
+    });
+  });
+
+  starters.forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!setTitle(button.dataset.starter)) return;
+      var dots = button.dataset.starter.indexOf("…");
+      fields.title.focus();
+      fields.title.setSelectionRange(dots, dots + 1); // typing replaces the dots
+    });
+  });
 
   // ----- Draft kept in this browser -----
 
   function saveDraft() {
-    var draft = { topic: checked("topic").value, difficulty: difficulty() };
+    var draft = { kind: checked("kind").value, topic: topicChoice(), difficulty: difficulty() };
     Object.keys(fields).forEach(function (key) {
       draft[key] = fields[key].value;
     });
@@ -340,7 +588,7 @@
     Object.keys(fields).forEach(function (key) {
       if (typeof draft[key] === "string") fields[key].value = draft[key];
     });
-    ["topic", "difficulty"].forEach(function (name) {
+    ["kind", "topic", "difficulty"].forEach(function (name) {
       var radios = form.querySelectorAll('input[name="' + name + '"]');
       Array.prototype.forEach.call(radios, function (radio) {
         if (radio.value === draft[name]) radio.checked = true;
@@ -387,27 +635,16 @@
   // ----- Preview / File tabs -----
 
   var tabs = document.querySelectorAll(".tab");
+  function showTab(name) {
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
+      tab.classList.toggle("is-active", tab.dataset.tab === name);
+    });
+    byId("c-look").hidden = name !== "look";
+    byId("c-file").hidden = name !== "file";
+  }
   Array.prototype.forEach.call(tabs, function (tab) {
     tab.addEventListener("click", function () {
-      Array.prototype.forEach.call(tabs, function (other) {
-        other.classList.toggle("is-active", other === tab);
-      });
-      byId("c-look").hidden = tab.dataset.tab !== "look";
-      byId("c-file").hidden = tab.dataset.tab !== "file";
-    });
-  });
-
-  // ----- "Use the form" / "Use git" -----
-
-  var modes = document.querySelectorAll(".mode-btn");
-  Array.prototype.forEach.call(modes, function (button) {
-    button.addEventListener("click", function () {
-      Array.prototype.forEach.call(modes, function (other) {
-        other.classList.toggle("is-active", other === button);
-        other.setAttribute("aria-selected", other === button ? "true" : "false");
-      });
-      byId("mode-form").hidden = button.dataset.mode !== "form";
-      byId("mode-git").hidden = button.dataset.mode !== "git";
+      showTab(tab.dataset.tab);
     });
   });
 
@@ -442,30 +679,36 @@
     });
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
-    button.addEventListener("click", function () {
-      copyText(byId(button.dataset.copy).textContent).then(function (copied) {
-        flash(button, copied);
-      });
-    });
-  });
-
   // ----- Sending -----
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    var message = problem();
-    showMessage(message);
-    if (message) return;
+    var wrong = problem();
+    if (wrong) {
+      showMessage(wrong.text, wrong.field);
+      goTo(wrong.field);
+      return;
+    }
 
     // An issue, not a new file: for a new file GitHub makes people fork the repository.
-    var base =
-      form.dataset.repo +
-      "/issues/new?template=send-question.yml&title=" +
-      encodeURIComponent("[New question] " + oneLine(fields.title)) +
-      "&path=" +
-      encodeURIComponent(filePath());
-    var full = base + "&file=" + encodeURIComponent(buildFile());
+    // `long` is the text that may not fit in a link, and `box` is its name in the GitHub form.
+    var title = oneLine(fields.title);
+    var link, long, box;
+    if (isShort()) {
+      link = issueLink("suggest-question.yml", {
+        title: "[Question] " + title,
+        topic: topicLabel(),
+        question_title: title,
+        why: oneLine(fields.whyReason),
+      });
+      long = { name: "question", text: body(fields.question) };
+      box = "The question";
+    } else {
+      link = issueLink("send-question.yml", { title: "[New question] " + title, path: filePath() });
+      long = { name: "file", text: buildFile() };
+      box = "The file";
+    }
+    var full = link + "&" + long.name + "=" + encodeURIComponent(long.text);
 
     if (full.length <= MAX_URL) {
       window.open(full, "_blank", "noopener");
@@ -474,13 +717,20 @@
     }
     // Too long to carry in a link: copy it and let the contributor paste it.
     // The tab is opened first, inside the click, or Safari blocks it as a pop-up.
-    window.open(base, "_blank", "noopener");
+    window.open(link, "_blank", "noopener");
     // Say what to do straight away: a browser can take a while to allow or refuse the copy.
-    showMessage('Your answer is long. Use "Copy the file", then paste it into the box "The file" on the GitHub page that just opened.');
-    copyText(buildFile()).then(function (copied) {
-      if (copied) showMessage('Your answer is long, so the file was copied instead. Paste it into the box "The file" on the GitHub page that just opened.');
+    showMessage("Your text is too long for a link. Copy it from here, then paste it into the box \"" + box + "\" on the GitHub page that just opened.");
+    copyText(long.text).then(function (copied) {
+      if (copied) showMessage("Your text is too long for a link, so it was copied instead. Paste it into the box \"" + box + "\" on the GitHub page that just opened.");
     });
   });
+
+  // A link to one of the forms in .github/ISSUE_TEMPLATE/, with its fields filled in.
+  function issueLink(template, values) {
+    return Object.keys(values).reduce(function (link, name) {
+      return link + "&" + name + "=" + encodeURIComponent(values[name]);
+    }, form.dataset.repo + "/issues/new?template=" + template);
+  }
 
   // Ctrl or Cmd + Enter sends from anywhere in the form.
   form.addEventListener("keydown", function (event) {
@@ -498,6 +748,7 @@
     } catch (error) {}
     showMessage("");
     refresh();
+    celebrated = false;
   });
 
   restoreDraft();

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Drawn for Dept of Why. The Grim Reaper, waiting for an answer. -->
+  <rect width="132" height="132" fill="#1c1c1c"/>
+  <path d="M108 132 101 26" fill="none" stroke="#a3562a" stroke-width="5"/>
+  <path d="M104 27C88 8 62 6 44 17c20-2 40 4 57 20z" fill="#ee7b36"/>
+  <path d="M10 132c2-24 12-36 26-42-6-34 6-58 26-62 22 4 34 28 27 62 14 6 24 18 26 42z" fill="#0a0a0a" stroke="#ee7b36" stroke-width="2.500"/>
+  <path d="M62 41c-14 0-21 13-19 28 2 14 9 23 19 23s18-9 20-23c2-15-6-28-20-28z" fill="#1c1c1c"/>
+  <path d="M62 47c-11 0-16 8-16 18 0 6 3 9 6 11v8c0 3 2 4 4 4h13c2 0 4-1 4-4v-8c3-2 6-5 6-11 0-10-6-18-17-18z" fill="#f6f5f1"/>
+  <ellipse cx="55" cy="65" rx="5" ry="6" fill="#0a0a0a"/>
+  <ellipse cx="70" cy="65" rx="5" ry="6" fill="#0a0a0a"/>
+  <circle cx="56.500" cy="62.500" r="1.800" fill="#ee7b36"/>
+  <circle cx="71.500" cy="62.500" r="1.800" fill="#ee7b36"/>
+  <path d="m62.500 71-2.500 5h5z" fill="#0a0a0a"/>
+  <path d="M57 81v6M62.500 81v6M68 81v6" fill="none" stroke="#0a0a0a" stroke-width="1.800"/>
+  <path d="M94 101c4-4 12-5 17-2M94 107c5-3 12-3 17 0M96 113c4-2 11-2 15 0" fill="none" stroke="#f6f5f1" stroke-width="4"/>
+</svg>

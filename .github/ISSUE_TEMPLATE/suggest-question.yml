@@ -1,53 +1,22 @@
 name: Suggest a question
-description: Send in a question that should be on the site, with or without an answer.
+description: You have a question but no answer. Someone else can write the answer.
 title: "[Question] "
 labels: ["question-suggestion"]
+# static/contribute.js fills these fields in by their id. `title` cannot be used
+# as an id: in a link it means the title of the issue itself.
 body:
-  - type: dropdown
+  - type: input
     id: topic
     attributes:
       label: Topic
-      options:
-        - Rust
-        - Java
-        - DSA
-        - Operating Systems
-        - Networks
-        - Databases
-        - System Design
-        - AI and LLMs
-        - Computer Basics
-        - Git
-        - A new topic (name it below)
+      placeholder: Networks
     validations:
       required: true
   - type: input
-    id: new_topic
-    attributes:
-      label: New topic name (only if you chose "A new topic")
-      placeholder: Kubernetes
-  - type: input
-    id: title
+    id: question_title
     attributes:
       label: Question title
       placeholder: How does a HashMap store its entries?
-    validations:
-      required: true
-  - type: textarea
-    id: why
-    attributes:
-      label: Why does this question need to exist?
-      description: What does it add that no other question on the site covers? What would be missing without it?
-    validations:
-      required: true
-  - type: dropdown
-    id: difficulty
-    attributes:
-      label: Difficulty
-      options:
-        - easy
-        - medium
-        - hard
     validations:
       required: true
   - type: textarea
@@ -58,12 +27,9 @@ body:
     validations:
       required: true
   - type: textarea
-    id: answer
+    id: why
     attributes:
-      label: Your answer (optional)
-      description: Markdown is supported. Leave it empty if you only want to suggest the question.
-  - type: input
-    id: asked
-    attributes:
-      label: Where were you asked this? (optional)
-      placeholder: A company or interview round, if you are happy to share
+      label: Why does this question need to exist?
+      description: What would be missing without it?
+    validations:
+      required: true
