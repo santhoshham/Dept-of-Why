@@ -281,9 +281,6 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     out.textContent += "FILE " + btoa(unescape(encodeURIComponent(file2))) + "\n";
     d.querySelector('.tab[data-tab="file"]').click();
     check("contribute: file tab", d.getElementById("c-look").hidden && !d.getElementById("c-file").hidden);
-    d.querySelector('.mode-btn[data-mode="git"]').click();
-    check("contribute: git tab", d.getElementById("mode-form").hidden && !d.getElementById("mode-git").hidden && getComputedStyle(d.getElementById("mode-git")).opacity === "1");
-    d.querySelector('.mode-btn[data-mode="form"]').click();
     opened = null;
     type(d.getElementById("c-answer"), "long ".repeat(2500));
     cform.requestSubmit();
@@ -294,6 +291,59 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     f.contentWindow.confirm = () => true;
     d.getElementById("c-clear").click();
     check("contribute: clear empties form and draft", d.getElementById("c-title").value === "" && localStorage.getItem("devv:draft") === null && d.getElementById("ready-count").textContent === "1 / 6");
+
+    // ---------- contribute: ideas, the cat and the finish ----------
+    {
+      const el = (id) => d.getElementById(id);
+      const cw = f.contentWindow;
+      let asked = 0;
+      let answer = false;
+      cw.confirm = () => { asked++; return answer; };
+      check("contribute: the git tab is gone", !d.querySelector(".mode, #mode-git") && !/git clone/.test(d.body.textContent));
+      check("contribute: offers a way to send only a question", !!d.querySelector('.hero-actions a[href$="/issues/new?template=suggest-question.yml"]'));
+      const list = [...d.querySelectorAll("#idea-list li")];
+      const titles = (await (await fetch("/questions.json")).json()).map((q) => q.title.toLowerCase());
+      check("contribute: ideas are shown, and none is on the site already", !el("idea-card").hidden && list.length > 5 && list.every((li) => !titles.includes(li.textContent.toLowerCase())));
+      const whole = () => list.some((li) => li.textContent === el("idea-title").textContent);
+      check("contribute: the idea is typed out in full", await waitFor(whole), el("idea-title").textContent);
+      const before = el("idea-title").textContent;
+      el("idea-next").click();
+      check("contribute: another idea is a different one", (await waitFor(whole)) && el("idea-title").textContent !== before);
+      const idea = list.find((li) => li.textContent === el("idea-title").textContent);
+      el("idea-use").click();
+      check("contribute: an idea fills in the title and the topic", el("c-title").value === idea.textContent && d.querySelector('input[name="topic"]:checked').value === idea.dataset.topicSlug && asked === 0 && d.activeElement.id === "c-question");
+      check("contribute: the cat moves on to the next part", /ask it/.test(el("cat-line").textContent), el("cat-line").textContent);
+      type(el("c-title"), "My own title?");
+      el("idea-use").click();
+      check("contribute: a typed title is not replaced without asking", asked === 1 && el("c-title").value === "My own title?");
+      d.querySelector("[data-starter]").click();
+      check("contribute: a starter asks too", asked === 2 && el("c-title").value === "My own title?");
+      answer = true;
+      d.querySelector("[data-starter]").click();
+      check("contribute: a starter selects the part to replace", el("c-title").value === "Why does … ?" && el("c-title").value.slice(el("c-title").selectionStart, el("c-title").selectionEnd) === "…");
+      check("contribute: an unfinished starter is not a title", !d.querySelector('[data-check="title"]').classList.contains("is-ok"));
+      el("c-form").requestSubmit();
+      check("contribute: sending an unfinished starter is refused", /Finish the title/.test(el("c-error").textContent), el("c-error").textContent);
+      const quiet = [...d.querySelectorAll("[data-pick]")];
+      const counts = quiet.map((c) => Number(c.querySelector(".quiet-count").textContent));
+      quiet[1].click();
+      check("contribute: a quiet topic is chosen by its card", quiet.length === 3 && counts[0] <= counts[1] && counts[1] <= counts[2] && d.querySelector('input[name="topic"]:checked').value === quiet[1].dataset.pick);
+      type(el("c-title"), "Why does this test exist?");
+      type(el("c-question"), "Why?");
+      type(el("c-answer"), "Because.");
+      ["reason", "satisfies", "adds", "importance"].forEach((k) => type(el("c-why-" + k), "The " + k + " of it"));
+      check("contribute: the cat asks for the name last", /thank/.test(el("cat-line").textContent) && d.querySelectorAll(".burst").length === 0, el("cat-line").textContent);
+      type(el("c-author"), "tester");
+      const calm = cw.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      check("contribute: a small burst when everything is ready", d.querySelectorAll(".burst").length === (calm ? 0 : 14) && /Send it/.test(el("cat-line").textContent) && el("c-send").classList.contains("is-ready"));
+      check("contribute: the proud cat takes over", getComputedStyle(d.querySelector(".cat-proud")).display === "block" && getComputedStyle(d.querySelector(".cat-thinking")).display === "none");
+      const dots = d.querySelectorAll(".burst").length; // a test browser may keep finished dots for a while
+      type(el("c-author"), "");
+      type(el("c-author"), "tester");
+      check("contribute: only one burst", d.querySelectorAll(".burst").length <= dots, dots + " then " + d.querySelectorAll(".burst").length);
+      cw.confirm = () => true;
+      el("c-clear").click();
+    }
 
     // ---------- answers checked against key points ----------
     {

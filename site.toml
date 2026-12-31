@@ -22,3 +22,63 @@ story = [
 
 # Topics are not listed here. Every folder inside content/ is a topic; its
 # name, description and position come from the topic.toml inside that folder.
+
+# Ideas shown on the "Add a question" page, for people who do not know what to
+# write. `topic` is the name of a folder in content/. An idea disappears by
+# itself once a question with exactly this title is on the site.
+
+[[ideas]]
+topic = "git"
+title = "How does git stash put your changes away, and where do they go?"
+
+[[ideas]]
+topic = "ai"
+title = "How can an image generator turn pure noise into a picture?"
+
+[[ideas]]
+topic = "basics"
+title = "How can a QR code still work when a corner of it is torn off?"
+
+[[ideas]]
+topic = "dsa"
+title = "How can a map app find the places near you without checking every place?"
+
+[[ideas]]
+topic = "git"
+title = "You deleted a branch by mistake. Why can Git still bring the commits back?"
+
+[[ideas]]
+topic = "networks"
+title = "How does your laptop get an IP address the moment it joins a Wi-Fi network?"
+
+[[ideas]]
+topic = "basics"
+title = "How does a computer know the time after being switched off for a week?"
+
+[[ideas]]
+topic = "system-design"
+title = "How does a search engine answer in a moment without reading the whole internet?"
+
+[[ideas]]
+topic = "ai"
+title = "Why can a model do perfectly in training and still fail on new data?"
+
+[[ideas]]
+topic = "java"
+title = "Why does Java have both Comparable and Comparator?"
+
+[[ideas]]
+topic = "git"
+title = "Why does pushing after a rebase need force, and what can that destroy?"
+
+[[ideas]]
+topic = "databases"
+title = "How does a copy of a database keep up with the original, and what if it falls behind?"
+
+[[ideas]]
+topic = "basics"
+title = "Why does dividing by zero crash one program and give infinity in another?"
+
+[[ideas]]
+topic = "rust"
+title = "How can a Rust macro write code before the program is compiled?"

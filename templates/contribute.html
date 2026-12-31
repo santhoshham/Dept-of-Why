@@ -5,18 +5,48 @@
   <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
   <div class="wrap">
     <a class="crumb" href="/">← Home</a>
-    <p class="eyebrow">Open to everyone</p>
-    <h1>Teach what you <span class="grad">just learned.</span></h1>
-    <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
-    <p class="c-need">No git, no fork. Only a free GitHub account.</p>
-    <div class="mode" role="tablist" aria-label="How do you want to contribute?">
-      <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="form">Use the form</button>
-      <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="git">Use git <span class="optional">for developers</span></button>
+    <div class="hero-grid c-hero">
+      <div>
+        <h1>Teach what you <span class="grad">just learned.</span></h1>
+        <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#write">Write a question</a>
+          <a class="btn btn-ghost" href="{{ site.issue_url() }}" target="_blank" rel="noopener">I only have a question</a>
+        </div>
+        <p class="c-need">No git, no fork. Only a free GitHub account.</p>
+      </div>
+      <aside class="try-card" id="idea-card" aria-label="An idea to write about" hidden>
+        <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>nobody has answered this yet</span></div>
+        <p class="try-meta" id="idea-meta"></p>
+        <p class="try-title"><span id="idea-title"></span><span class="caret"></span></p>
+        <div class="try-actions">
+          <button class="btn" id="idea-use" type="button">Write this one</button>
+          <button class="btn btn-ghost" id="idea-next" type="button">Another idea</button>
+        </div>
+        <ul id="idea-list" hidden>
+          {% for idea in site.ideas %}<li data-topic-slug="{{ idea.topic }}" data-topic-name="{{ idea.topic_name }}">{{ idea.title }}</li>
+          {% endfor %}
+        </ul>
+      </aside>
     </div>
   </div>
 </section>
 
-<section class="wrap contribute" id="mode-form">
+<section class="wrap quiet">
+  <h2 class="section-title">These topics need you</h2>
+  <p class="section-sub">They have the fewest questions. One from you makes a real difference.</p>
+  <div class="topic-grid">
+    {% for t in site.quiet_topics() %}
+    <button class="topic-card" type="button" data-pick="{{ t.slug }}">
+      <span class="quiet-top"><strong>{{ t.name }}</strong><span class="quiet-number"><span class="quiet-count">{{ t.questions.len() }}</span>question{% if t.questions.len() != 1 %}s{% endif %}</span></span>
+      <span class="progress"><span class="progress-bar" data-share="{{ site.fullness(t) }}"></span></span>
+      <span class="quiet-go">Write for {{ t.name }} →</span>
+    </button>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap contribute" id="write">
   <form class="c-form" id="c-form" data-repo="{{ site.repo }}" novalidate>
     <div class="c-step" data-step="topic">
       <h2><span class="step-n">01</span>Where does it belong?</h2>
@@ -41,6 +71,12 @@
       <div class="field">
         <label for="c-title">Title</label>
         <input id="c-title" type="text" maxlength="120" placeholder="How does a HashMap store its entries?">
+        <div class="starters" role="group" aria-label="Start your title with">
+          <span>Start with</span>
+          <button type="button" data-starter="Why does … ?">Why does …</button>
+          <button type="button" data-starter="How does … work inside?">How does … work</button>
+          <button type="button" data-starter="What happens when … ?">What happens when …</button>
+        </div>
       </div>
       <div class="field-row">
         <fieldset class="field">
@@ -122,8 +158,13 @@ What people usually get wrong, and why.
 
     <p class="c-error" id="c-error" role="status" hidden></p>
 
+    <button class="next-bar" id="next-bar" type="button">
+      <span class="next-text"><strong id="next-count"></strong><span id="next-label"></span></span>
+      <span class="progress"><span class="progress-bar" id="next-fill"></span></span>
+    </button>
+
     <div class="c-actions">
-      <button class="btn" type="submit">Send for approval <kbd>Ctrl</kbd> <kbd>Enter</kbd></button>
+      <button class="btn" id="c-send" type="submit">Send for approval <kbd>Ctrl</kbd> <kbd>Enter</kbd></button>
       <button class="btn btn-ghost" type="button" id="c-copy">Copy the file</button>
       <button class="link-btn" type="button" id="c-clear">Clear form</button>
     </div>
@@ -131,6 +172,23 @@ What people usually get wrong, and why.
   </form>
 
   <aside class="c-side">
+    <div class="ready" id="ready">
+      <div class="cat-help">
+        <span class="cat-face" id="cat-face"><img class="cat-thinking" src="/thinking-cat.svg?v={{ site.version }}" width="72" height="72" alt=""><img class="cat-proud" src="/boss-cat.svg?v={{ site.version }}" width="72" height="72" alt=""></span>
+        <p class="cat-line" id="cat-line"></p>
+      </div>
+      <div class="ready-top"><span>Ready to send</span><span id="ready-count">0 / 6</span></div>
+      <div class="progress"><span class="progress-bar" id="ready-bar"></span></div>
+      <ul class="ready-list">
+        <li data-check="topic"><button type="button" data-next="name the topic">Topic chosen</button></li>
+        <li data-check="title"><button type="button" data-next="the title">Question title</button></li>
+        <li data-check="question"><button type="button" data-next="the question">Question written</button></li>
+        <li data-check="answer"><button type="button" data-next="the answer">Answer written</button></li>
+        <li data-check="why"><button type="button" data-next="why it matters">Why it matters</button></li>
+        <li data-check="author"><button type="button" data-next="your name">Your name</button></li>
+      </ul>
+    </div>
+
     <div class="c-preview">
       <div class="try-top">
         <span class="try-dots"><i></i><i></i><i></i></span>
@@ -152,85 +210,7 @@ What people usually get wrong, and why.
       </div>
       <pre id="c-file" hidden><code id="c-preview"></code></pre>
     </div>
-
-    <div class="ready" id="ready">
-      <div class="ready-top"><span>Ready to send</span><span id="ready-count">0 / 6</span></div>
-      <div class="progress"><span class="progress-bar" id="ready-bar"></span></div>
-      <ul class="ready-list">
-        <li data-check="topic"><button type="button">Topic chosen</button></li>
-        <li data-check="title"><button type="button">Question title</button></li>
-        <li data-check="question"><button type="button">Question written</button></li>
-        <li data-check="answer"><button type="button">Answer written</button></li>
-        <li data-check="why"><button type="button">Why it matters</button></li>
-        <li data-check="author"><button type="button">Your name</button></li>
-      </ul>
-    </div>
   </aside>
-</section>
-
-<section class="wrap" id="mode-git" hidden>
-  <div class="git-grid">
-    <div class="term">
-      <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>terminal</span><button class="copy-btn" type="button" data-copy="git-cmds">Copy</button></div>
-      <pre><code id="git-cmds"><span class="cm"># only if you like working with git: the form needs none of this
-# 1. fork the repo on GitHub, then clone your fork</span>
-git clone https://github.com/YOUR-USERNAME/YOUR-FORK.git
-cd YOUR-FORK
-git checkout -b add-my-question
-
-<span class="cm"># 2. create content/&lt;topic&gt;/&lt;your-question&gt;.md</span>
-
-<span class="cm"># 3. validate it, and build the site if you want to see it</span>
-cargo run -- check
-cargo run -- build
-
-<span class="cm"># 4. send it</span>
-git add content
-git commit -m "Add question: your title"
-git push origin add-my-question
-<span class="cm"># then open a pull request on GitHub</span></code></pre>
-    </div>
-    <div class="term">
-      <div class="try-top"><span class="try-dots"><i></i><i></i><i></i></span><span>content/topic/your-question.md</span><button class="copy-btn" type="button" data-copy="git-file">Copy</button></div>
-      <pre><code id="git-file">+++
-title = "How does X work?"
-difficulty = "easy"
-important = false
-tags = ["tag-one", "tag-two"]
-author = "your-github-username"
-
-[why]
-reason = "Why this question needs to exist."
-satisfies = "What it covers in this topic."
-adds = "What the reader can do afterwards."
-importance = "What would be missing without it."
-+++
-
-The question, as an interviewer would ask it.
-
-&lt;!-- answer --&gt;
-
-**Short answer:** two or three sentences.
-
-## Start from the problem
-What goes wrong without this?
-
-## How it works
-One example with real values, step by step.
-
-## Say it in one breath
-"What you would say out loud."</code></pre>
-    </div>
-  </div>
-  <ul class="c-tips git-rules">
-    <li><strong>File name:</strong> lowercase letters, digits and hyphens. It becomes the page address.</li>
-    <li><strong>difficulty:</strong> exactly <code>easy</code>, <code>medium</code> or <code>hard</code>.</li>
-    <li><strong>New topic:</strong> put the file in a new folder and add <code>topic_name</code> and <code>topic_description</code> to the header.</li>
-    <li><strong>The check fails on:</strong> a missing header field, a missing or empty <code>[why]</code> block, an empty question or answer, a duplicate title, or an unknown header field.</li>
-    <li><strong>Ask how or why:</strong> questions about how things work inside. No coding problems to solve; other sites already have those.</li>
-    <li><strong>Write it to teach:</strong> short answer first, every term explained, one worked example, every table cell filled. <code>content/os/race-condition.md</code> is the model.</li>
-    <li><strong>Not allowed:</strong> raw HTML (it shows as plain text) and pictures hosted on other sites.</li>
-  </ul>
 </section>
 
 <section class="wrap">

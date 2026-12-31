@@ -7,6 +7,8 @@
 
   var DRAFT_KEY = "devv:draft";
   var NEW_TOPIC = "__new";
+  var shared = window.Devv; // typeOut and burst, from app.js
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var WHY_MIN = 10; // shortest "Why this question?" line, the same as in src/content.rs
   var MAX_URL = 7000; // longer than this and the file is copied instead of sent in the link
 
@@ -160,11 +162,19 @@
     return fields.tags.value.split(",").map(slugify).filter(Boolean);
   }
 
+  // A title starter that nobody has finished yet, such as "Why does … ?".
+  var starters = Array.prototype.slice.call(form.querySelectorAll("[data-starter]"));
+  function isStarter(title) {
+    return starters.some(function (button) {
+      return button.dataset.starter === title;
+    });
+  }
+
   // What the "Ready to send" list ticks off.
   function checks() {
     return {
       topic: !isNewTopic() || (!!slugify(fields.topicName.value) && !newTopicExists()),
-      title: !!slugify(fields.title.value),
+      title: !!slugify(fields.title.value) && !isStarter(oneLine(fields.title)),
       question: !!body(fields.question),
       answer: !!body(fields.answer),
       why: !whyToFix(),
@@ -188,6 +198,7 @@
       );
     }
     if (!ok.topic) return about(fields.topicName, "Give the new topic a name.");
+    if (isStarter(oneLine(fields.title))) return about(fields.title, "Finish the title: put your own words in place of the dots.");
     if (!ok.title) return about(fields.title, "Add a question title.");
     if (existingTitles.indexOf(oneLine(fields.title).toLowerCase()) !== -1) {
       return about(fields.title, "A question with this exact title is already on the site.");
@@ -358,6 +369,8 @@
     byId("ready-count").textContent = done + " / " + names.length;
     byId("ready-bar").style.width = (done / names.length) * 100 + "%";
     byId("ready").classList.toggle("is-ready", done === names.length);
+    byId("c-send").classList.toggle("is-ready", done === names.length);
+    paintHelp(ok, done, names.length);
 
     Array.prototype.forEach.call(form.querySelectorAll("[data-step]"), function (step) {
       var finished = step.dataset.step.split(" ").every(function (name) {
@@ -391,12 +404,132 @@
     field.scrollIntoView({ block: "center" });
   }
 
+  function goToPart(name) {
+    if (name === "topic") goTo(isNewTopic() ? fields.topicName : checked("topic"));
+    else if (name === "why") goTo((whyToFix() || whyLines()[0]).field);
+    else goTo(fields[name]);
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll("[data-check] button"), function (button) {
     button.addEventListener("click", function () {
-      var name = button.parentNode.dataset.check;
-      if (name === "topic") goTo(isNewTopic() ? fields.topicName : checked("topic"));
-      else if (name === "why") goTo((whyToFix() || whyLines()[0]).field);
-      else goTo(fields[name]);
+      goToPart(button.parentNode.dataset.check);
+    });
+  });
+
+  // ----- The cat, and on small screens the bar at the bottom -----
+
+  var firstMissing = "";
+  var celebrated = null; // null until the page has been painted once
+
+  function catLine(ok) {
+    if (!ok.topic) return "A new topic! What is it called?";
+    if (!ok.title) return "What did you wonder about lately? Give it a title.";
+    if (!ok.question) return "Good title. Now ask it the way an interviewer would.";
+    if (!ok.answer) return "I like it. So, what is the answer?";
+    if (!ok.why) {
+      var left = whyLines().filter(function (line) {
+        return !line.ok;
+      }).length;
+      return left === WHY.length ? "Nice answer. But why? Four short lines." : left === 1 ? "One more why." : left + " more whys.";
+    }
+    if (!ok.author) return "Almost there. Who do we thank?";
+    return "I have no more questions. Send it!";
+  }
+
+  function paintHelp(ok, done, total) {
+    firstMissing = Object.keys(ok).filter(function (name) {
+      return !ok[name];
+    })[0];
+    var line = byId("cat-line");
+    var text = catLine(ok);
+    if (line.textContent !== text) {
+      line.textContent = text;
+      if (celebrated !== null && !reducedMotion && line.animate) {
+        line.animate([{ transform: "translateY(6px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" });
+        byId("cat-face").animate([{ transform: "rotate(-5deg)" }, { transform: "rotate(4deg)" }, { transform: "none" }], { duration: 320 });
+      }
+    }
+
+    byId("next-count").textContent = done + " / " + total;
+    byId("next-label").textContent = firstMissing
+      ? "Next: " + document.querySelector('[data-check="' + firstMissing + '"] button').dataset.next
+      : "Ready to send";
+    byId("next-fill").style.width = (done / total) * 100 + "%";
+
+    // One burst when the last part is finished, not for a draft that was already complete.
+    var ready = !firstMissing;
+    if (celebrated === null) celebrated = ready;
+    else if (ready && !celebrated) {
+      celebrated = true;
+      var bar = byId("next-bar");
+      shared.burst(bar.offsetParent ? bar : byId("cat-face"));
+    }
+  }
+
+  byId("next-bar").addEventListener("click", function () {
+    if (firstMissing) goToPart(firstMissing);
+    else goTo(byId("c-send"));
+  });
+
+  // ----- Ideas, quiet topics and title starters -----
+
+  function changed(field) {
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  // Puts a title in the form. Asks first if that would replace someone's own words.
+  function setTitle(text) {
+    var now = oneLine(fields.title);
+    var replaceable = !now || isStarter(now) || ideas.some(function (idea) { return idea.title === now; });
+    if (!replaceable && now !== text && !window.confirm("Replace the title you have typed?")) return false;
+    fields.title.value = text;
+    changed(fields.title);
+    return true;
+  }
+
+  function pickTopic(slug) {
+    var radio = form.querySelector('input[name="topic"][value="' + slug + '"]');
+    radio.checked = true;
+    changed(radio);
+  }
+
+  var ideas = Array.prototype.map.call(document.querySelectorAll("#idea-list li"), function (item) {
+    return { topic: item.dataset.topicSlug, name: item.dataset.topicName, title: item.textContent };
+  });
+  if (ideas.length) {
+    var at = Math.floor(Math.random() * ideas.length);
+    var showIdea = function () {
+      byId("idea-meta").textContent = ideas[at].name;
+      shared.typeOut(byId("idea-title"), ideas[at].title);
+    };
+    byId("idea-card").hidden = false;
+    byId("idea-next").hidden = ideas.length < 2;
+    showIdea();
+    byId("idea-next").addEventListener("click", function () {
+      at = (at + 1) % ideas.length;
+      showIdea();
+    });
+    byId("idea-use").addEventListener("click", function () {
+      if (!setTitle(ideas[at].title)) return;
+      pickTopic(ideas[at].topic);
+      goTo(fields.question);
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (card) {
+    card.querySelector("[data-share]").style.width = card.querySelector("[data-share]").dataset.share + "%";
+    card.addEventListener("click", function () {
+      pickTopic(card.dataset.pick);
+      goTo(fields.title);
+    });
+  });
+
+  starters.forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!setTitle(button.dataset.starter)) return;
+      var dots = button.dataset.starter.indexOf("…");
+      fields.title.focus();
+      fields.title.setSelectionRange(dots, dots + 1); // typing replaces the dots
     });
   });
 
@@ -478,20 +611,6 @@
     });
   });
 
-  // ----- "Use the form" / "Use git" -----
-
-  var modes = document.querySelectorAll(".mode-btn");
-  Array.prototype.forEach.call(modes, function (button) {
-    button.addEventListener("click", function () {
-      Array.prototype.forEach.call(modes, function (other) {
-        other.classList.toggle("is-active", other === button);
-        other.setAttribute("aria-selected", other === button ? "true" : "false");
-      });
-      byId("mode-form").hidden = button.dataset.mode !== "form";
-      byId("mode-git").hidden = button.dataset.mode !== "git";
-    });
-  });
-
   // ----- Copy buttons -----
 
   function copyText(text) {
@@ -520,14 +639,6 @@
   copyButton.addEventListener("click", function () {
     copyText(buildFile()).then(function (copied) {
       flash(copyButton, copied);
-    });
-  });
-
-  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
-    button.addEventListener("click", function () {
-      copyText(byId(button.dataset.copy).textContent).then(function (copied) {
-        flash(button, copied);
-      });
     });
   });
 
@@ -582,6 +693,7 @@
     } catch (error) {}
     showMessage("");
     refresh();
+    celebrated = false;
   });
 
   restoreDraft();
