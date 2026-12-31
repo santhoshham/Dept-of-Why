@@ -754,6 +754,8 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     await reloaded;
     check("reset: everything removed", ["progress", "notes", "saved", "days", "history"].every((k) => localStorage.getItem("devv:" + k) === null));
 
+    check("no page asks for an address that does not exist", !/api\/state|admin\/api/.test((await Promise.all(["/store.js", "/app.js", "/me.js", "/admin.js"].map((u) => fetch(u).then((r) => r.text())))).join("")));
+
     // admin page
     d = await load("/admin/");
     const adminRows = Array.from(d.querySelectorAll(".admin-row"));

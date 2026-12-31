@@ -33,19 +33,9 @@ python3 -m http.server 4173 --directory dist
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fill in the form on the site and press Send. It arrives as a GitHub issue. No fork is needed. When a maintainer adds the label `approved`, an automatic check runs and the question becomes a pull request.
 
-## The live part
+## Publishing
 
-The site is published on Netlify as plain files: [docs/netlify.md](docs/netlify.md).
-
-An optional live part lets the owner hide a question, post an announcement and choose the question of the day without a rebuild. It is ready but not switched on, and runs on Cloudflare: a small program for the public site, and a separate admin panel behind a login. Everything else is plain files, and new questions still arrive as pull requests.
-
-```sh
-npm install       # once
-npm run dev       # the site on port 8787, the admin panel at /admin
-npm test          # tests of the two programs
-```
-
-[docs/go-live.md](docs/go-live.md) explains how it works and how to move to it.
+The site is published on Netlify: [docs/netlify.md](docs/netlify.md). It is plain files, plus one small function that turns a sent question into a GitHub issue.
 
 ## How it is laid out
 
@@ -59,8 +49,7 @@ npm test          # tests of the two programs
 | `static/` | Styles and scripts, copied into the site as they are. |
 | `netlify.toml` | Build command for Netlify. |
 | `static/_headers` | Security headers sent with every page. |
-| `worker/` | The two Cloudflare programs, the database tables and their tests. |
-| `wrangler.jsonc`, `wrangler.admin.jsonc` | Cloudflare settings for the site and the admin panel. |
+| `netlify/functions/send.mjs` | Receives a question from the form and opens the GitHub issue. |
 
 ## Settings worth knowing
 

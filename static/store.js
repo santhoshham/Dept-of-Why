@@ -261,45 +261,15 @@ window.Devv = (function () {
       });
   }
 
-  // ----- What the owner changed since the site was built -----
-  // Hidden questions, an announcement and a pinned question. Asked for once per
-  // page. Without the live program (a plain file server) there is nothing.
-  var live = null;
-  function liveState() {
-    if (!live) {
-      live = fetch("/api/state")
-        .then(function (response) {
-          return response.ok ? response.json() : {};
-        })
-        .catch(function () {
-          return {};
-        })
-        .then(function (raw) {
-          var state = isObject(raw) ? raw : {};
-          return {
-            hidden: cleanList(state.hidden, ID, ENTRY_LIMIT),
-            announcement: typeof state.announcement === "string" ? state.announcement.slice(0, 200) : "",
-            pinned: typeof state.pinned === "string" && ID.test(state.pinned) ? state.pinned : "",
-          };
-        });
-    }
-    return live;
-  }
-
-  // The list of every question that is not hidden.
+  // The list of every question.
   function loadQuestions() {
-    var list = fetch("/questions.json", { cache: "no-cache" })
+    return fetch("/questions.json", { cache: "no-cache" })
       .then(function (response) {
         return response.json();
       })
       .catch(function () {
         return [];
       });
-    return Promise.all([list, liveState()]).then(function (both) {
-      return both[0].filter(function (q) {
-        return both[1].hidden.indexOf(q.id) === -1;
-      });
-    });
   }
 
   // Turns the share of key points covered into a grade.
@@ -310,11 +280,7 @@ window.Devv = (function () {
   return {
     checkAnswer: checkAnswer,
     gradeFor: gradeFor,
-    liveState: liveState,
     loadQuestions: loadQuestions,
-    isId: function (id) {
-      return typeof id === "string" && ID.test(id);
-    },
 
     // ----- progress -----
     allProgress: function () {
@@ -384,7 +350,6 @@ window.Devv = (function () {
     },
 
     // ----- streak and interview history -----
-    touchToday: touchToday,
     streak: streak,
     allDays: function () {
       return days.slice();

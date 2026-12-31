@@ -339,9 +339,6 @@
     var startRows = Array.prototype.slice.call(startList.querySelectorAll(".q-row"));
     var startOpen = false;
     function paintStart() {
-      startRows = startRows.filter(function (row) {
-        return row.isConnected; // the owner may have hidden one
-      });
       startRows.forEach(function (row, position) {
         row.hidden = !startOpen && position >= START_SHOWN;
       });
@@ -356,40 +353,8 @@
         if (!startOpen) startList.scrollIntoView({ block: "nearest" });
       });
       paintStart();
-      document.addEventListener("devv:hidden", paintStart);
     }
   }
-
-  // ----- Live changes by the owner: hidden questions and the announcement -----
-  store.liveState().then(function (state) {
-    var announce = document.getElementById("announce");
-    if (announce && state.announcement) {
-      announce.textContent = state.announcement;
-      announce.hidden = false;
-    }
-    if (!state.hidden.length) return;
-    state.hidden.forEach(function (id) {
-      document.querySelectorAll('.q-row[data-id="' + id + '"]').forEach(function (row) {
-        row.remove();
-      });
-      document.querySelectorAll('.pager-link[href="/' + id + '/"]').forEach(function (link) {
-        link.replaceWith(document.createElement("span"));
-      });
-      document.querySelectorAll('[data-topic="' + id.split("/")[0] + '"]').forEach(function (box) {
-        box.dataset.count = Number(box.dataset.count) - 1;
-        box.querySelector(".progress-label").textContent = box.dataset.count + " questions";
-      });
-    });
-    var related = document.querySelector(".related");
-    if (related && !related.querySelector(".q-row")) related.remove();
-    paintTopics();
-    document.dispatchEvent(new Event("devv:hidden"));
-    loadIndex().then(function (list) {
-      document.querySelectorAll("[data-total]").forEach(function (number) {
-        if (list.length) number.dataset.total = number.textContent = list.length;
-      });
-    });
-  });
 
   // ----- Home page: back to the last question that is not finished -----
   function paintContinue() {
@@ -492,13 +457,6 @@
       var today = new Date();
       var seed = today.getFullYear() * 372 + today.getMonth() * 31 + today.getDate();
       showQuestion(list[(seed * 7919) % list.length]);
-      // The owner can choose the question of the day instead.
-      store.liveState().then(function (state) {
-        var pinned = list.filter(function (q) {
-          return q.id === state.pinned;
-        })[0];
-        if (pinned && document.getElementById("try-label").textContent === "question of the day") showQuestion(pinned);
-      });
       document.getElementById("try-shuffle").addEventListener("click", function () {
         document.getElementById("try-label").textContent = "try one now";
         showQuestion(pickRandom(list, null, current && current.id));

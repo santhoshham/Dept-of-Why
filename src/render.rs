@@ -73,8 +73,8 @@ struct MePage<'a> {
     site: &'a Site,
 }
 
-/// The owner's page. It grants nothing itself: its links lead to GitHub, and its
-/// live buttons only work on Cloudflare, where the page is behind a login.
+/// The owner's page. It grants nothing itself: its links lead to GitHub, which
+/// checks who may change the files.
 #[derive(Template)]
 #[template(path = "admin.html")]
 struct AdminPage<'a> {
