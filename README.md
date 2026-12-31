@@ -31,7 +31,7 @@ python3 -m http.server 4173 --directory dist
 
 ## Add a question
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fill in the form on the site and submit the GitHub issue it opens. No fork is needed. When a maintainer adds the label `approved`, an automatic check runs and the question becomes a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fill in the form on the site and press Send. It arrives as a GitHub issue. No fork is needed. When a maintainer adds the label `approved`, an automatic check runs and the question becomes a pull request.
 
 ## The live part
 

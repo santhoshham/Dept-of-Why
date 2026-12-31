@@ -1,5 +1,5 @@
 // The "Add a question" page: builds the content file from the form, shows a
-// live preview, and opens a GitHub issue with the file filled in. Once approved,
+// live preview, and sends it to become a GitHub issue. Once approved,
 // .github/workflows/issue-to-pr.yml turns the issue into a pull request.
 (function () {
   var form = document.getElementById("c-form");
@@ -597,6 +597,7 @@
   }
 
   form.addEventListener("input", function () {
+    byId("sent").hidden = true; // a link made before this change would send the old text
     refresh();
     saveDraft();
   });
@@ -690,39 +691,104 @@
       return;
     }
 
-    // An issue, not a new file: for a new file GitHub makes people fork the repository.
+    showMessage("");
+    byId("sent").hidden = true;
+    sendButton.disabled = true;
+    fetch("/api/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(question()),
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { status: response.status, data: data };
+        });
+      })
+      .then(function (answer) {
+        if (answer.status === 201 && String(answer.data.url).indexOf(form.dataset.repo + "/issues/") === 0) showThanks(answer.data.url);
+        else if (answer.status === 400) showMessage(answer.data.error);
+        else finishOnGitHub();
+      })
+      .catch(finishOnGitHub) // offline, too many at once, or a site without this service
+      .then(function () {
+        sendButton.disabled = false;
+      });
+  });
+
+  var sendButton = byId("c-send");
+
+  // What netlify/functions/send.mjs expects.
+  function question() {
+    var data = { kind: isShort() ? "short" : "full", title: oneLine(fields.title), website: byId("c-website").value };
+    if (isShort()) {
+      data.topic = topicLabel();
+      data.question = body(fields.question);
+      data.why = oneLine(fields.whyReason);
+    } else {
+      data.path = filePath();
+      data.file = buildFile();
+    }
+    return data;
+  }
+
+  function showSent(title, text, link, label, done) {
+    byId("sent-title").textContent = title;
+    byId("sent-text").textContent = text;
+    byId("sent-link").href = link;
+    byId("sent-link").textContent = label;
+    byId("sent-star").hidden = !done;
+    byId("sent-again").hidden = !done;
+    byId("write").classList.toggle("is-sent", done);
+    byId("sent").hidden = false;
+    goTo(byId("sent"));
+  }
+
+  function showThanks(url) {
+    clearForm();
+    byId("guide-line").textContent = "It is written in my book. Thank you.";
+    showSent("Thank you! Your question is in.", "A maintainer reads it next. If it fits, it goes live with one of the next updates.", url, "See your question on GitHub", true);
+    shared.burst(byId("sent-link"));
+  }
+
+  byId("sent-again").addEventListener("click", function () {
+    byId("sent").hidden = true;
+    byId("write").classList.remove("is-sent");
+    refresh();
+    byId("guide-line").textContent = guideLine(checks());
+    goToPart("topic");
+  });
+
+  // Sending from here did not work: GitHub's own form, with everything filled in.
+  // An issue, not a new file: for a new file GitHub makes people fork the repository.
+  var toCopy = "";
+  function finishOnGitHub() {
     // `long` is the text that may not fit in a link, and `box` is its name in the GitHub form.
-    var title = oneLine(fields.title);
+    var data = question();
     var link, long, box;
     if (isShort()) {
-      link = issueLink("suggest-question.yml", {
-        title: "[Question] " + title,
-        topic: topicLabel(),
-        question_title: title,
-        why: oneLine(fields.whyReason),
-      });
-      long = { name: "question", text: body(fields.question) };
+      link = issueLink("suggest-question.yml", { title: "[Question] " + data.title, topic: data.topic, question_title: data.title, why: data.why });
+      long = { name: "question", text: data.question };
       box = "The question";
     } else {
-      link = issueLink("send-question.yml", { title: "[New question] " + title, path: filePath() });
-      long = { name: "file", text: buildFile() };
+      link = issueLink("send-question.yml", { title: "[New question] " + data.title, path: data.path });
+      long = { name: "file", text: data.file };
       box = "The file";
     }
     var full = link + "&" + long.name + "=" + encodeURIComponent(long.text);
-
-    if (full.length <= MAX_URL) {
-      window.open(full, "_blank", "noopener");
-      showMessage("GitHub opened in a new tab with your question. Submit it there to finish.");
-      return;
-    }
-    // Too long to carry in a link: copy it and let the contributor paste it.
-    // The tab is opened first, inside the click, or Safari blocks it as a pop-up.
-    window.open(link, "_blank", "noopener");
-    // Say what to do straight away: a browser can take a while to allow or refuse the copy.
-    showMessage("Your text is too long for a link. Copy it from here, then paste it into the box \"" + box + "\" on the GitHub page that just opened.");
-    copyText(long.text).then(function (copied) {
-      if (copied) showMessage("Your text is too long for a link, so it was copied instead. Paste it into the box \"" + box + "\" on the GitHub page that just opened.");
-    });
+    var fits = full.length <= MAX_URL;
+    toCopy = fits ? "" : long.text;
+    showSent(
+      "One more step",
+      fits
+        ? "It could not be sent from here, but nothing is lost. GitHub opens with everything filled in: submit it there. You need a free GitHub account."
+        : "It could not be sent from here, but nothing is lost. The button copies your text and opens GitHub: paste it into the box \"" + box + "\" and submit. You need a free GitHub account.",
+      fits ? full : link,
+      fits ? "Finish on GitHub" : "Copy it and open GitHub",
+      false
+    );
+  }
+  byId("sent-link").addEventListener("click", function () {
+    if (toCopy) copyText(toCopy);
   });
 
   // A link to one of the forms in .github/ISSUE_TEMPLATE/, with its fields filled in.
@@ -742,14 +808,22 @@
 
   byId("c-clear").addEventListener("click", function () {
     if (!window.confirm("Clear everything you have typed?")) return;
+    clearForm();
+  });
+
+  function clearForm() {
+    var kind = checked("kind").value;
     form.reset();
+    form.querySelector('input[name="kind"][value="' + kind + '"]').checked = true;
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch (error) {}
+    toCopy = "";
+    byId("sent").hidden = true;
     showMessage("");
     refresh();
     celebrated = false;
-  });
+  }
 
   restoreDraft();
   refresh();

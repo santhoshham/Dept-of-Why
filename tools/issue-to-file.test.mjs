@@ -13,6 +13,11 @@ test("takes the path and the exact file out of an issue", () => {
   assert.deepEqual(readIssue(issue()), { file: "content/rust/why.md", text: FILE + "\n" });
 });
 
+test("a file inside a long code fence is taken out of it", () => {
+  assert.equal(readIssue(issue(undefined, "````\n" + FILE + "\n````")).text, FILE + "\n");
+  assert.equal(readIssue(issue(undefined, "````\n" + FILE + "\n````").replace(/\n/g, "\r\n")).text, FILE + "\n");
+});
+
 test("Windows line endings become normal ones", () => {
   assert.equal(readIssue(issue().replace(/\n/g, "\r\n")).text, FILE + "\n");
 });

@@ -9,7 +9,7 @@
       <div>
         <h1>Teach what you <span class="grad">just learned.</span></h1>
         <p class="lead">Got asked a good question? Worked something out this week? Write it up once, and everyone learning after you gets it for free, with your name on it.</p>
-        <p class="c-need">No git, no fork. Only a free GitHub account.</p>
+        <p class="c-need">No git, no fork. Write it here and press Send.</p>
       </div>
       <div class="choices">
         <button class="choice" type="button" data-kind="full">
@@ -166,7 +166,17 @@ What people usually get wrong, and why.
       <button class="btn btn-ghost" type="button" id="c-copy" data-full>Copy the file</button>
       <button class="link-btn" type="button" id="c-clear">Clear form</button>
     </div>
-    <p class="c-note">Sending opens GitHub with everything filled in. Press the button there and you are done. You need a free GitHub account, but no git and no fork. Your draft is saved in this browser while you type.</p>
+    <label class="not-for-people" aria-hidden="true">Leave this empty <input id="c-website" type="text" tabindex="-1" autocomplete="off"></label>
+    <div class="sent" id="sent" role="status" tabindex="-1" hidden>
+      <h2 id="sent-title"></h2>
+      <p id="sent-text"></p>
+      <div class="c-actions">
+        <a class="btn" id="sent-link" target="_blank" rel="noopener"></a>
+        <a class="btn btn-ghost" id="sent-star" href="{{ site.repo }}" target="_blank" rel="noopener">Star the project</a>
+        <button class="link-btn" type="button" id="sent-again">Write another</button>
+      </div>
+    </div>
+    <p class="c-note">Your question and the name you give will be public on GitHub, where it is reviewed. Your draft is saved in this browser while you type.</p>
   </form>
 
   <aside class="c-side">
@@ -214,8 +224,8 @@ What people usually get wrong, and why.
 <section class="wrap">
   <h2 class="section-title">What happens after you send</h2>
   <div class="steps steps-flush">
-    <div class="step"><span class="step-n">01</span><h3>You send it on GitHub</h3><p>GitHub opens with your question filled in. Submit it there and you are done.</p></div>
-    <div class="step"><span class="step-n">02</span><h3>A maintainer reads it</h3><p>If it fits the site, it is approved and a robot checks the file. If something is missing, you get a comment saying what.</p></div>
+    <div class="step"><span class="step-n">01</span><h3>It arrives on GitHub</h3><p>As a public issue. You get a link to it, so you can see what happens.</p></div>
+    <div class="step"><span class="step-n">02</span><h3>A maintainer reads it</h3><p>If it fits the site, it is approved and a robot checks the file. If something is missing, a comment there says what.</p></div>
     <div class="step"><span class="step-n">03</span><h3>It goes live</h3><p>Your question appears with the next update, with your name on it.</p></div>
   </div>
 </section>

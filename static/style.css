@@ -735,6 +735,17 @@ kbd {
 .next-text strong { color: var(--brand); font-family: var(--font-mono); font-weight: 600; }
 .next-bar .progress { display: block; height: 4px; }
 
+/* After sending: a thank-you, or the way to finish on GitHub. */
+.sent { display: grid; gap: 12px; padding: 28px; border: 1px solid var(--brand); border-radius: 18px; background: var(--surface); outline: none; }
+.sent h2 { font-size: 26px; }
+.sent p { margin: 0 0 8px; color: var(--muted); }
+.is-sent .kinds, .is-sent .c-step, .is-sent .next-bar, .is-sent .c-form > .c-actions, .is-sent .c-note,
+.is-sent .ready-top, .is-sent .ready .progress, .is-sent .ready-list, .is-sent .c-preview { display: none; }
+.sent .link-btn { margin-left: 0; }
+.is-sent .guide { margin-bottom: 0; }
+.not-for-people { position: absolute; left: -9999px; }
+#c-send:disabled { opacity: 0.6; cursor: wait; }
+
 /* Everything is filled in: the button asks to be pressed. */
 #c-send.is-ready { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 28%, transparent); animation: ready-glow 1.6s ease-in-out 4; }
 @keyframes ready-glow { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--brand) 14%, transparent); } }

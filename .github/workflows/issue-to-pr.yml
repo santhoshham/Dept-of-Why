@@ -55,18 +55,27 @@ jobs:
           FILE: ${{ steps.read.outputs.file }}
           SENDER: ${{ github.event.issue.user.login }}
           SENDER_ID: ${{ github.event.issue.user.id }}
+          FROM_SITE: ${{ contains(github.event.issue.labels.*.name, 'from-the-site') }}
         run: |
           branch="question/issue-$NUMBER"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add -- "$FILE"
-          git commit -m "Add question: $FILE" -m "Co-authored-by: $SENDER <$SENDER_ID+$SENDER@users.noreply.github.com>"
+          # A question sent from the site was opened with the owner's key, so the
+          # account on the issue is not the writer. The name is in the file.
+          if [ "$FROM_SITE" = "true" ]; then
+            from="Sent from the site"
+            git commit -m "Add question: $FILE"
+          else
+            from="Sent by @$SENDER"
+            git commit -m "Add question: $FILE" -m "Co-authored-by: $SENDER <$SENDER_ID+$SENDER@users.noreply.github.com>"
+          fi
           gh auth setup-git
           git push --force origin "$branch"
           if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
             gh pr create --base main --head "$branch" --title "Add question: $FILE" \
-              --body "Sent by @$SENDER in #$NUMBER. The file was checked and the site builds with it. Closes #$NUMBER"
+              --body "$from in #$NUMBER. The file was checked and the site builds with it. Closes #$NUMBER"
           fi
       - name: Say what went wrong
         if: failure()

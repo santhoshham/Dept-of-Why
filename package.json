@@ -3,7 +3,7 @@
   "private": true,
   "description": "Tools for the live part of the site: the Cloudflare Worker and its tests",
   "scripts": {
-    "test": "node --test worker/worker.test.mjs tools/issue-to-file.test.mjs",
+    "test": "node --test worker/worker.test.mjs tools/issue-to-file.test.mjs tools/send.test.mjs",
     "dev": "node tools/local.mjs",
     "go-live": "cargo run --release -- build && npm test && wrangler deploy && wrangler deploy -c wrangler.admin.jsonc"
   },

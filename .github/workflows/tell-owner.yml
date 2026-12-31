@@ -1,0 +1,29 @@
+name: Tell the owner
+
+# Questions sent from the site are opened with the owner's own key, and GitHub
+# does not notify people about issues they opened themselves. A comment by the
+# robot that names the owner does.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  tell:
+    if: contains(github.event.issue.labels.*.name, 'from-the-site')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          FINISHED: ${{ contains(github.event.issue.labels.*.name, 'new-question') }}
+        run: |
+          if [ "$FINISHED" = "true" ]; then
+            next="If it fits the site, add the label \`approved\` and it becomes a pull request. If not, close it."
+          else
+            next="It has no answer yet. Anyone can write one with the form on the site."
+          fi
+          gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "@$GITHUB_REPOSITORY_OWNER a visitor sent this question from the site. $next"

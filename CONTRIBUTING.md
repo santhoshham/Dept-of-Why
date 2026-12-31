@@ -4,7 +4,7 @@ Anyone can add a question. Every question is one Markdown file, and once a maint
 
 ## The quick way: the form on the site
 
-Use the **Add a question** page on the site. You fill in a form, and GitHub opens with everything filled in as an issue. Submit it and you are done. You need a free GitHub account, but no git and no fork. If your answer is long, the site copies it and you paste it into the box "The file". If your topic is not listed, choose **Add a new topic** in the same form.
+Use the **Add a question** page on the site. You fill in a form and press Send, and it arrives here as a public issue. No git and no fork. If sending from the site is not available, GitHub opens with everything filled in and you submit it there. If your topic is not listed, choose **Add a new topic** in the same form.
 
 Once a maintainer approves the issue, an automatic check runs and the question becomes a pull request by itself. If something needs fixing, you get a comment on the issue: edit the issue text, and it can be approved again.
 
