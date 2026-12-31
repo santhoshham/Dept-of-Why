@@ -292,7 +292,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     d.getElementById("c-clear").click();
     check("contribute: clear empties form and draft", d.getElementById("c-title").value === "" && localStorage.getItem("devv:draft") === null && d.getElementById("ready-count").textContent === "1 / 6");
 
-    // ---------- contribute: only a question, the cat and the finish ----------
+    // ---------- contribute: only a question, the reaper and the finish ----------
     {
       const el = (id) => d.getElementById(id);
       const cw = f.contentWindow;
@@ -309,12 +309,12 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       d.querySelector('[data-kind="short"]').click();
       check("contribute: only a question opens the short form here", sent === null && shown(".c-step") === 3 && !shown("#c-answer, #c-author, #c-tags, #c-why-adds") && [...d.querySelectorAll(".c-step")].filter((e) => !e.hidden).map((e) => e.querySelector(".step-n").textContent).join() === "01,02,03" && el("ready-count").textContent === "1 / 4", el("ready-count").textContent);
       type(el("c-title"), "Why is A & B faster?");
-      check("contribute: the cat moves on to the next part", /ask it/.test(el("cat-line").textContent), el("cat-line").textContent);
+      check("contribute: the reaper moves on to the next part", /ask it/.test(el("guide-line").textContent), el("guide-line").textContent);
       type(el("c-question"), "Why?\nReally & truly?");
       el("c-form").requestSubmit();
       check("contribute: a question still needs one reason", sent === null && d.activeElement.id === "c-why-reason", d.activeElement.id);
       type(el("c-why-reason"), "Nobody explains it");
-      check("contribute: the short form is ready with 4 parts", el("ready-count").textContent === "4 / 4" && /Send it/.test(el("cat-line").textContent), el("ready-count").textContent);
+      check("contribute: the short form is ready with 4 parts", el("ready-count").textContent === "4 / 4" && /Send it/.test(el("guide-line").textContent), el("ready-count").textContent);
       el("c-form").requestSubmit();
       const got = sent && new URL(sent).searchParams;
       check("contribute: a question alone is sent as a suggestion", !!got && got.get("template") === "suggest-question.yml" && got.get("title") === "[Question] Why is A & B faster?" && got.get("question_title") === "Why is A & B faster?" && got.get("question") === "Why?\nReally & truly?" && got.get("why") === "Nobody explains it" && got.get("topic") === "Rust" && !got.has("file"), sent);
@@ -346,11 +346,11 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       type(el("c-question"), "Why?");
       type(el("c-answer"), "Because.");
       ["reason", "satisfies", "adds", "importance"].forEach((k) => type(el("c-why-" + k), "The " + k + " of it"));
-      check("contribute: the cat asks for the name last", /thank/.test(el("cat-line").textContent) && d.querySelectorAll(".burst").length === 0, el("cat-line").textContent);
+      check("contribute: the reaper asks for the name last", /my book/.test(el("guide-line").textContent) && d.querySelectorAll(".burst").length === 0, el("guide-line").textContent);
       type(el("c-author"), "tester");
       const calm = f.contentWindow.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      check("contribute: a small burst when everything is ready", d.querySelectorAll(".burst").length === (calm ? 0 : 14) && /Send it/.test(el("cat-line").textContent) && el("c-send").classList.contains("is-ready"));
-      check("contribute: the proud cat takes over", getComputedStyle(d.querySelector(".cat-proud")).display === "block" && getComputedStyle(d.querySelector(".cat-thinking")).display === "none");
+      check("contribute: a small burst when everything is ready", d.querySelectorAll(".burst").length === (calm ? 0 : 14) && /Send it/.test(el("guide-line").textContent) && el("c-send").classList.contains("is-ready"));
+      check("contribute: the pleased reaper takes over", getComputedStyle(d.querySelector(".guide-ready")).display === "block" && getComputedStyle(d.querySelector(".guide-waiting")).display === "none");
       const dots = d.querySelectorAll(".burst").length; // a test browser may keep finished dots for a while
       type(el("c-author"), "");
       type(el("c-author"), "tester");

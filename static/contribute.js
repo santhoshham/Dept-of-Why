@@ -451,38 +451,38 @@
     });
   });
 
-  // ----- The cat, and on small screens the bar at the bottom -----
+  // ----- The Grim Reaper, and on small screens the bar at the bottom -----
 
   var firstMissing = "";
   var celebrated = null; // null until the page has been painted once
 
-  function catLine(ok) {
-    if (!ok.topic) return "A new topic! What is it called?";
-    if (!ok.title) return "What did you wonder about lately? Give it a title.";
+  function guideLine(ok) {
+    if (!ok.topic) return "A new topic. Name it, mortal.";
+    if (!ok.title) return "I come for your question. What is its title?";
     if (!ok.question) return "Good title. Now ask it the way an interviewer would.";
-    if (ok.answer === false) return "I like it. So, what is the answer?";
+    if (ok.answer === false) return "Questions die without answers. Save this one.";
     if (!ok.why) {
       var left = whyLines().filter(function (line) {
         return !line.ok;
       }).length;
-      if (isShort()) return "Nice one. Why should it be on the site?";
-      return left === WHY.length ? "Nice answer. But why? Four short lines." : left === 1 ? "One more why." : left + " more whys.";
+      if (isShort()) return "Why should this question live on?";
+      return left === WHY.length ? "But why? Four short lines. I have time." : left === 1 ? "One more why." : left + " more whys.";
     }
-    if (ok.author === false) return "Almost there. Who do we thank?";
-    return "I have no more questions. Send it!";
+    if (ok.author === false) return "Who shall I write in my book?";
+    return "Its time has come. Send it!";
   }
 
   function paintHelp(ok, done, total) {
     firstMissing = Object.keys(ok).filter(function (name) {
       return !ok[name];
     })[0];
-    var line = byId("cat-line");
-    var text = catLine(ok);
+    var line = byId("guide-line");
+    var text = guideLine(ok);
     if (line.textContent !== text) {
       line.textContent = text;
       if (celebrated !== null && !reducedMotion && line.animate) {
         line.animate([{ transform: "translateY(6px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "ease-out" });
-        byId("cat-face").animate([{ transform: "rotate(-5deg)" }, { transform: "rotate(4deg)" }, { transform: "none" }], { duration: 320 });
+        byId("guide-face").animate([{ transform: "rotate(-5deg)" }, { transform: "rotate(4deg)" }, { transform: "none" }], { duration: 320 });
       }
     }
 
@@ -498,7 +498,7 @@
     else if (ready && !celebrated) {
       celebrated = true;
       var bar = byId("next-bar");
-      shared.burst(bar.offsetParent ? bar : byId("cat-face"));
+      shared.burst(bar.offsetParent ? bar : byId("guide-face"));
     }
   }
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Drawn for Dept of Why. The Grim Reaper, pleased: the question is ready. -->
+  <rect width="132" height="132" fill="#d4895c"/>
+  <path d="M108 132 101 26" fill="none" stroke="#5a3520" stroke-width="5"/>
+  <path d="M104 27C88 8 62 6 44 17c20-2 40 4 57 20z" fill="#f6f5f1"/>
+  <path d="M10 132c2-24 12-36 26-42-6-34 6-58 26-62 22 4 34 28 27 62 14 6 24 18 26 42z" fill="#0a0a0a"/>
+  <path d="M62 41c-14 0-21 13-19 28 2 14 9 23 19 23s18-9 20-23c2-15-6-28-20-28z" fill="#1c1c1c"/>
+  <path d="M62 47c-11 0-16 8-16 18 0 6 3 9 6 11v8c0 3 2 4 4 4h13c2 0 4-1 4-4v-8c3-2 6-5 6-11 0-10-6-18-17-18z" fill="#f6f5f1"/>
+  <path d="M50 66c2-6 8-6 10 0M65 66c2-6 8-6 10 0" fill="none" stroke="#0a0a0a" stroke-width="3.500"/>
+  <path d="m62.500 69-2 4h4z" fill="#0a0a0a"/>
+  <path d="M53 76c5 8 14 8 19 0z" fill="#0a0a0a"/>
+  <path d="M94 101c4-4 12-5 17-2M94 107c5-3 12-3 17 0M96 113c4-2 11-2 15 0" fill="none" stroke="#f6f5f1" stroke-width="4"/>
+</svg>
