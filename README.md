@@ -31,11 +31,11 @@ python3 -m http.server 4173 --directory dist
 
 ## Add a question
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fill in the form on the site and press Send. It arrives as a GitHub issue. No fork is needed. When a maintainer adds the label `approved`, an automatic check runs and the question becomes a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fill in the form on the site and submit the GitHub issue it opens. No fork is needed. When a maintainer adds the label `approved`, an automatic check runs and the question becomes a pull request.
 
 ## Publishing
 
-The site is published on Netlify: [docs/netlify.md](docs/netlify.md). It is plain files, plus one small function that turns a sent question into a GitHub issue.
+The site is published on Netlify: [docs/netlify.md](docs/netlify.md). It is plain files: no server program and no database.
 
 ## How it is laid out
 
@@ -49,7 +49,6 @@ The site is published on Netlify: [docs/netlify.md](docs/netlify.md). It is plai
 | `static/` | Styles and scripts, copied into the site as they are. |
 | `netlify.toml` | Build command for Netlify. |
 | `static/_headers` | Security headers sent with every page. |
-| `netlify/functions/send.mjs` | Receives a question from the form and opens the GitHub issue. |
 
 ## Settings worth knowing
 

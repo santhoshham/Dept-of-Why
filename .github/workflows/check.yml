@@ -40,5 +40,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Test sending and approving questions
+      - name: Test approving questions
         run: npm test

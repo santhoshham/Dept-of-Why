@@ -1,8 +1,8 @@
 {
   "name": "dept-of-why",
   "private": true,
-  "description": "Tests for sending and approving questions",
+  "description": "Tests for turning an approved question into a file",
   "scripts": {
-    "test": "node --test tools/issue-to-file.test.mjs tools/send.test.mjs"
+    "test": "node --test tools/issue-to-file.test.mjs"
   }
 }

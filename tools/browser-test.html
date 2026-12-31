@@ -219,8 +219,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     d = await load("/contribute/");
     let w = f.contentWindow;
     let opened = null;
-    // The test server cannot send, so the form offers GitHub instead.
-    const github = async (doc) => ((await waitFor(() => !doc.getElementById("sent").hidden)) ? doc.getElementById("sent-link").href : null);
+    w.open = (u) => { opened = u; return null; };
     const cform = d.getElementById("c-form");
     cform.requestSubmit();
     check("contribute: empty form is refused", !d.getElementById("c-error").hidden && opened === null);
@@ -277,8 +276,6 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     check("contribute: toolbar inserts bold", d.getElementById("c-answer").value.includes("**bold text**"));
     const file2 = d.getElementById("c-preview").textContent;
     cform.requestSubmit();
-    opened = await github(d);
-    check("contribute: when sending fails, GitHub is offered and the text is kept", /nothing is lost/.test(d.getElementById("sent-text").textContent) && d.getElementById("c-title").value === 'What is a "pod"?' && d.getElementById("sent-star").hidden && !d.getElementById("c-send").disabled);
     check("contribute: opens a GitHub issue, which needs no fork", !!opened && opened.includes("/issues/new?template=send-question.yml&") && opened.includes("&path=content%2Fkubernetes-k8s%2Fwhat-is-a-pod.md&file="), opened);
     check("contribute: link carries the exact file", !!opened && decodeURIComponent(opened.split("&file=")[1]) === file2);
     out.textContent += "FILE " + btoa(unescape(encodeURIComponent(file2))) + "\n";
@@ -286,10 +283,8 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     check("contribute: file tab", d.getElementById("c-look").hidden && !d.getElementById("c-file").hidden);
     opened = null;
     type(d.getElementById("c-answer"), "long ".repeat(2500));
-    check("contribute: an old link goes away when the text changes", d.getElementById("sent").hidden);
     cform.requestSubmit();
-    opened = await github(d);
-    check("contribute: long answer falls back to copy", !!opened && !opened.includes("&file=") && /copies your text/.test(d.getElementById("sent-text").textContent), opened);
+    check("contribute: long answer falls back to copy", await waitFor(() => opened && !opened.includes("&file=") && /too long/.test(d.getElementById("c-error").textContent)), opened);
 
     d = await load("/contribute/");
     check("contribute: draft restored", d.getElementById("c-title").value === 'What is a "pod"?' && d.querySelector('input[name="topic"]:checked').value === "__new" && !d.getElementById("c-new-topic").hidden);
@@ -309,6 +304,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       check("contribute: nothing at the top leads to GitHub", !d.querySelector('.c-head a[href*="github.com"]') && d.querySelectorAll(".c-head [data-kind]").length === 2);
       const shown = (sel) => [...d.querySelectorAll(sel)].filter((e) => e.getClientRects().length).length;
       let sent = null;
+      cw.open = (u) => { sent = u; return null; };
       type(el("c-tags"), "a,b,c,d,e,f,g,h,i");
       d.querySelector('[data-kind="short"]').click();
       check("contribute: only a question opens the short form here", sent === null && shown(".c-step") === 3 && !shown("#c-answer, #c-author, #c-tags, #c-why-adds") && [...d.querySelectorAll(".c-step")].filter((e) => !e.hidden).map((e) => e.querySelector(".step-n").textContent).join() === "01,02,03" && el("ready-count").textContent === "0 / 4", el("ready-count").textContent);
@@ -321,36 +317,11 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       type(el("c-why-reason"), "Nobody explains it");
       check("contribute: the short form is ready with 4 parts", el("ready-count").textContent === "4 / 4" && /Send it/.test(el("guide-line").textContent), el("ready-count").textContent);
       el("c-form").requestSubmit();
-      sent = await github(d);
       const got = sent && new URL(sent).searchParams;
       check("contribute: a question alone is sent as a suggestion", !!got && got.get("template") === "suggest-question.yml" && got.get("title") === "[Question] Why is A & B faster?" && got.get("question_title") === "Why is A & B faster?" && got.get("question") === "Why?\nReally & truly?" && got.get("why") === "Nobody explains it" && got.get("topic") === "Rust" && !got.has("file"), sent);
       type(el("c-question"), "long ".repeat(2500));
       el("c-form").requestSubmit();
-      sent = await github(d);
-      check("contribute: a long question is pasted instead", !!sent && !sent.includes("&question=") && /The question/.test(el("sent-text").textContent), sent);
-      {
-        // Now with a service that answers.
-        const real = cw.fetch;
-        let request = null, reply = [400, { error: "The title is too short." }];
-        cw.fetch = async (url, options) => { request = { url, data: JSON.parse(options.body) }; return new Response(JSON.stringify(reply[1]), { status: reply[0] }); };
-        type(el("c-question"), "Why?");
-        el("c-form").requestSubmit();
-        check("contribute: what the service refuses is shown", await waitFor(() => /too short/.test(el("c-error").textContent)) && el("sent").hidden);
-        reply = [201, { url: "https://evil.example/issues/1" }];
-        el("c-form").requestSubmit();
-        check("contribute: a link to another site is not trusted", /^https:\/\/github\.com\//.test(await github(d)) && el("c-title").value !== "");
-        reply = [201, { url: d.getElementById("c-form").dataset.repo + "/issues/7" }];
-        el("c-form").requestSubmit();
-        check("contribute: a sent question is thanked for", await waitFor(() => /Thank you/.test(el("sent-title").textContent)) && el("sent-link").href.endsWith("/issues/7") && !el("sent-star").hidden && !shown(".c-step") && request.url === "/api/send" && request.data.kind === "short" && request.data.topic === "Rust" && request.data.question === "Why?", JSON.stringify(request));
-        check("contribute: and the draft is gone", el("c-title").value === "" && localStorage.getItem("devv:draft") === null);
-        el("sent-again").click();
-        check("contribute: writing another shows the form again", el("sent").hidden && shown(".c-step") === 3 && /Which topic/.test(el("guide-line").textContent));
-        cw.fetch = real;
-        d.querySelector('input[name="topic"][value="rust"]').click();
-        type(el("c-title"), "Why is A & B faster?");
-        type(el("c-question"), "Why?");
-        type(el("c-why-reason"), "Nobody explains it");
-      }
+      check("contribute: a long question is pasted instead", await waitFor(() => sent && !sent.includes("&question=") && /The question/.test(el("c-error").textContent)), sent);
       d = await load("/contribute/");
       check("contribute: the short form is remembered", d.querySelector('input[name="kind"]:checked').value === "short" && el("ready-count").textContent === "4 / 4");
       f.contentWindow.confirm = () => { asked++; return answer; };

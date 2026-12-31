@@ -25,31 +25,6 @@ Then set `url` in `site.toml` to the address, without a slash at the end. That a
 
 Your computer can be off. If a build fails, Netlify keeps showing the version before.
 
-## Sending from the site
-
-With a GitHub key, the form on the site opens the issue by itself and visitors need no GitHub account. Without one, the form still works: it ends on GitHub.
-
-**Make the key**
-
-1. On GitHub: your picture, **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens**, **Generate new token**.
-2. Name: `dept-of-why-form`. Expiration: one year. Put a reminder in your calendar.
-3. Repository access: **Only select repositories**, and choose this one only.
-4. Permissions, Repository permissions: **Issues**, **Read and write**. Nothing else.
-5. Generate it and copy it. GitHub shows it only once. Never paste it into a file, a chat or an issue.
-
-**Give it to Netlify**
-
-1. In your project: **Project configuration**, **Environment variables**, add a variable.
-2. Key: `ISSUE_TOKEN`. Tick **Contains secret values**. Paste the key as the value for **Production** only, and leave the other deploy contexts empty.
-3. It is used from the next publish on: Actions, Go live, or **Trigger deploy** in Netlify.
-
-**Good to know**
-
-- One visitor can send five questions a minute, and it stops when 30 are waiting for you. Then the form ends on GitHub instead.
-- These issues have the label `from-the-site`. A robot comment tells you about each one, because GitHub does not notify you about issues made with your own key.
-- Sending stopped working? The key has probably expired. Make a new one and replace the value.
-- If the key ever leaks, delete it on the same GitHub page. It can only write issues in this repository.
-
 ## Approving a question
 
 Questions from the form on the site arrive as issues with the label `new-question`.

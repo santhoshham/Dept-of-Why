@@ -16,8 +16,7 @@ export function readIssue(body) {
   const found = FORM.exec(String(body ?? "").replace(/\r\n?/g, "\n"));
   if (!found) throw new Error('The issue must keep its two headings, "### File path" and "### The file".');
   const file = found[1].trim();
-  // The site sends the file inside a code block (netlify/functions/send.mjs).
-  const text = found[2].trim().replace(/^(`{4,})\n([\s\S]*)\n\1$/, "$2").trim();
+  const text = found[2].trim();
   if (!PATH.test(file)) throw new Error("The file path must look like content/topic/short-name.md, with lowercase letters, digits and hyphens only.");
   if (!text || text === "_No response_") throw new Error("The file is empty.");
   if (Buffer.byteLength(text) > MAX_BYTES) throw new Error("The file is larger than 200 KB.");
