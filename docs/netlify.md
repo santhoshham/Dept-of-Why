@@ -45,6 +45,5 @@ This needs one setting, under Settings, Actions, General: **Allow GitHub Actions
 
 - **Free limits:** Netlify's free plan has 300 credits a month, and each publish costs 15. Every third day is about 10 publishes, or 150 credits. The rest is for visitors and for extra publishes. When the credits run out, the site pauses until the next month.
 - **Removing a bad question** on Netlify means deleting its file on GitHub, merging, and pressing Run workflow. `/admin/` on the site has a Delete link for every question. GitHub only lets you use it, not strangers.
-- **Hide now, the announcement and the question of the day** need the live part on Cloudflare. That is the next level, described in [go-live.md](go-live.md). Until then those controls stay hidden and everything else works.
 - GitHub pauses the schedule when a public repository has no activity for 60 days. You can switch it on again on the Actions page.
 - If a change to a file in `.github/workflows` ever makes Go live fail, move it by hand from a computer: `git fetch && git push origin origin/main:live`.

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs every check on the site. From the project folder: sh tools/test.sh
-# Needs Rust, Node (after `npm install`) and Google Chrome or Edge.
+# Needs Rust, Node and Google Chrome or Edge.
 # Set CHROME to its path if it is not found.
 cd "$(dirname "$0")/.." || exit 1
 for GUESS in "$CHROME" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -11,16 +11,11 @@ done
 
 T=$(mktemp -d)
 cargo run -q -- build || exit 1
-# Two copies of the site: one as built, one where the owner has changed things.
-cp -r dist "$T/plain" && cp -r dist "$T/live" && mkdir "$T/live/api" || exit 1
+cp -r dist "$T/plain" || exit 1
 cp tools/browser-test.html "$T/plain/_e2e.html"
-cp tools/live-test.html "$T/live/_e2e.html"
-echo '{"hidden":["dsa/how-dynamic-arrays-grow"],"announcement":"<b>Hello</b> & welcome","pinned":"os/race-condition"}' >"$T/live/api/state"
 node tools/serve.mjs "$T/plain" 4199 &
 S1=$!
-node tools/serve.mjs "$T/live" 4198 &
-S2=$!
-trap 'kill $S1 $S2 2>/dev/null; rm -rf "$T" 2>/dev/null' EXIT
+trap 'kill $S1 2>/dev/null; rm -rf "$T" 2>/dev/null' EXIT
 sleep 1
 
 browse() { # name, port
@@ -32,19 +27,18 @@ browse() { # name, port
 # None of these depend on each other, so they run at the same time.
 cargo test -q >"$T/unit" 2>&1 & UNIT=$!
 node tools/points-check.js . >"$T/points" 2>&1 & POINTS=$!
-npm test >"$T/worker" 2>&1 & WORKER=$!
+npm test >"$T/node" 2>&1 & NODE=$!
 browse plain-page 4199 & B1=$!
-browse live-page 4198 & B2=$!
 
 BAD=0
 wait $UNIT || BAD=1
 wait $POINTS || BAD=1
-wait $WORKER || BAD=1
-wait $B1; wait $B2
+wait $NODE || BAD=1
+wait $B1
 grep -E "test result|error" "$T/unit"
 tail -1 "$T/points"
-grep -E "^(ℹ|#) (pass|fail)|^(✖|not ok)" "$T/worker"
-for NAME in plain-page live-page; do
+grep -E "^(ℹ|#) (pass|fail)|^(✖|not ok)" "$T/node"
+for NAME in plain-page; do
   echo "$NAME checks passed: $(grep -cE '(^|>)PASS ' "$T/$NAME.txt")"
   if grep -E '(^|>)FAIL ' "$T/$NAME.txt"; then BAD=1; fi
   grep -q '^DONE' "$T/$NAME.txt" || { echo "The $NAME test did not finish."; BAD=1; }
