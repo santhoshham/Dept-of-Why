@@ -511,8 +511,11 @@ fn parse_text(topic_slug: &str, slug: &str, raw: &str) -> Result<ParsedFile> {
     if front.tags.len() > 8 {
         bail!("at most 8 tags are allowed");
     }
-    for tag in &front.tags {
+    for (position, tag) in front.tags.iter().enumerate() {
         too_long("a tag", tag, 30)?;
+        if front.tags[..position].contains(tag) {
+            bail!("tag `{tag}` is listed twice"); // its page would show the question twice
+        }
         if !is_slug(tag) {
             bail!("tag `{tag}` may only use lowercase letters, digits and hyphens");
         }
@@ -740,6 +743,13 @@ mod tests {
         assert!(error_for(&GOOD.replace("\"easy\"", "\"simple\"")).contains("header is not valid"));
         assert!(error_for(&GOOD.replace("author = \"me\"", "author = \"me\"\nextra = 1")).contains("header is not valid"));
         assert!(error_for(&GOOD.replace("A title", " ")).contains("title is empty"));
+    }
+
+    #[test]
+    fn a_tag_may_be_listed_only_once() {
+        let tagged = |tags: &str| GOOD.replace("author = \"me\"", &format!("author = \"me\"\ntags = [{tags}]"));
+        assert_eq!(error_for(&tagged("\"sql\", \"joins\"")), "no error");
+        assert!(error_for(&tagged("\"sql\", \"joins\", \"sql\"")).contains("`sql` is listed twice"));
     }
 
     #[test]

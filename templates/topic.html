@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ topic.name }} questions · {{ site.title }}{% endblock %}
+{% block head %}{% let path = topic.slug.as_str() %}{% include "address.html" %}{% endblock %}
 {% block content %}
 <section class="topic-head">
   <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>
@@ -17,14 +18,14 @@
   <div class="filters">
     <input id="q-search" type="search" placeholder="Search {{ topic.name }} questions" aria-label="Search questions">
     <div class="chips" role="group" aria-label="Filter questions">
-      <button class="chip is-active" type="button" data-filter="all">All</button>
-      <button class="chip" type="button" data-filter="important">Important</button>
-      <button class="chip" type="button" data-filter="easy">Easy</button>
-      <button class="chip" type="button" data-filter="medium">Medium</button>
-      <button class="chip" type="button" data-filter="hard">Hard</button>
-      <button class="chip" type="button" data-filter="unseen">Not visited</button>
-      <button class="chip" type="button" data-filter="todo">Not done</button>
-      <button class="chip" type="button" data-filter="revise">To revise</button>
+      <button class="chip is-active" type="button" aria-pressed="true" data-filter="all">All</button>
+      <button class="chip" type="button" aria-pressed="false" data-filter="important">Important</button>
+      <button class="chip" type="button" aria-pressed="false" data-filter="easy">Easy</button>
+      <button class="chip" type="button" aria-pressed="false" data-filter="medium">Medium</button>
+      <button class="chip" type="button" aria-pressed="false" data-filter="hard">Hard</button>
+      <button class="chip" type="button" aria-pressed="false" data-filter="unseen">Not visited</button>
+      <button class="chip" type="button" aria-pressed="false" data-filter="todo">Not done</button>
+      <button class="chip" type="button" aria-pressed="false" data-filter="revise">To revise</button>
     </div>
     <button class="btn btn-small" id="quiz-topic" type="button" data-quiz="{{ topic.slug }}">Quiz me</button>
   </div>

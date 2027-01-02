@@ -1,0 +1,5 @@
+{# The one true address of a page, for search engines. Needs `path`, without slashes at the ends. #}
+{% if !site.url.is_empty() %}
+<link rel="canonical" href="{{ site.url }}/{% if !path.is_empty() %}{{ path }}/{% endif %}">
+<meta property="og:url" content="{{ site.url }}/{% if !path.is_empty() %}{{ path }}/{% endif %}">
+{% endif %}

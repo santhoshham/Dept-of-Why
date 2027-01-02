@@ -42,3 +42,22 @@ jobs:
           node-version: 24
       - name: Test approving questions
         run: npm test
+      - name: Check the key points
+        run: node tools/points-check.js .
+
+  # The whole site in a real browser. It runs beside the job above, so a mistake
+  # in a question is still reported quickly.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run every test
+        run: sh tools/test.sh

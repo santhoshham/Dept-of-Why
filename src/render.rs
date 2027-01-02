@@ -1,6 +1,6 @@
 //! Turning the loaded site into HTML files inside `dist/`.
 
-use crate::content::{Question, Site, Topic};
+use crate::content::{Point, Question, Site, Topic};
 use anyhow::{Context, Result};
 use askama::Template;
 use serde::Serialize;
@@ -48,6 +48,8 @@ struct QuestionPage<'a> {
 struct TagPage<'a> {
     site: &'a Site,
     tag: &'a str,
+    /// Where the page lives, for address.html.
+    path: String,
     questions: &'a [&'a Question],
     others: Vec<(&'a str, usize)>,
 }
@@ -87,17 +89,11 @@ struct NotFoundPage<'a> {
     site: &'a Site,
 }
 
-/// `<topic>/<question>/q.json`: one question with its answer, fetched when
+/// `<topic>/<question>/q.json`: the key points of one question, fetched when
 /// a reader checks a typed answer.
 #[derive(Serialize)]
 struct QuestionData<'a> {
-    id: &'a str,
-    title: &'a str,
-    topic: &'a str,
-    difficulty: &'static str,
-    question: &'a str,
-    answer: &'a str,
-    points: &'a [crate::content::Point],
+    points: &'a [Point],
 }
 
 /// Writes the whole site and returns how many pages were generated.
@@ -143,15 +139,7 @@ pub fn build(site: &Site, root: &Path) -> Result<usize> {
                 fix_url: site.fix_url(q),
             };
             write_page(&dist.join(&q.id).join("index.html"), &page.render()?)?;
-            let data = QuestionData {
-                id: &q.id,
-                title: &q.title,
-                topic: &q.topic_name,
-                difficulty: q.difficulty.label(),
-                question: &q.question_html,
-                answer: &q.answer_html,
-                points: &q.points,
-            };
+            let data = QuestionData { points: &q.points };
             write_page(&dist.join(&q.id).join("q.json"), &serde_json::to_string(&data)?)?;
             pages += 1;
         }
@@ -181,7 +169,7 @@ pub fn build(site: &Site, root: &Path) -> Result<usize> {
             .take(24)
             .map(|(name, list)| (name.as_str(), list.len()))
             .collect();
-        let page = TagPage { site, tag, questions, others };
+        let page = TagPage { site, tag, path: format!("tag/{tag}"), questions, others };
         write_page(&dist.join("tag").join(tag).join("index.html"), &page.render()?)?;
         pages += 1;
     }
@@ -194,7 +182,9 @@ pub fn build(site: &Site, root: &Path) -> Result<usize> {
             addresses.push(format!("{}/", topic.slug));
             addresses.extend(topic.questions.iter().map(|q| format!("{}/", q.id)));
         }
-        addresses.extend(tags.iter().map(|(tag, _)| format!("tag/{tag}/")));
+        // A tag page with one question says nothing new, so tag.html asks search
+        // engines to skip it, and it is not listed here either.
+        addresses.extend(tags.iter().filter(|(_, list)| list.len() > 1).map(|(tag, _)| format!("tag/{tag}/")));
         let body: String = addresses
             .iter()
             .map(|path| format!("  <url><loc>{}/{}</loc></url>\n", site.url, path))

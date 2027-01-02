@@ -39,6 +39,7 @@
   var newTopicBox = byId("c-new-topic");
   var messageBox = byId("c-error");
   var existingTitles = [];
+  var existingIds = [];
   var topicValues = Array.prototype.map.call(form.querySelectorAll('input[name="topic"]'), function (radio) {
     return radio.value;
   });
@@ -50,6 +51,9 @@
     .then(function (list) {
       existingTitles = list.map(function (q) {
         return q.title.toLowerCase();
+      });
+      existingIds = list.map(function (q) {
+        return q.id;
       });
     })
     .catch(function () {});
@@ -110,6 +114,11 @@
 
   function difficulty() {
     return checked("difficulty").value;
+  }
+
+  // Two different titles can still give the same file name.
+  function nameIsTaken() {
+    return existingIds.indexOf(topicSlug() + "/" + slugify(fields.title.value)) !== -1;
   }
 
   function filePath() {
@@ -176,7 +185,9 @@
   }
 
   function tagList() {
-    return fields.tags.value.split(",").map(slugify).filter(Boolean);
+    return fields.tags.value.split(",").map(slugify).filter(function (tag, position, all) {
+      return tag && all.indexOf(tag) === position; // each tag once
+    });
   }
 
   // A title starter that nobody has finished yet, such as "Why does … ?".
@@ -224,6 +235,9 @@
     if (!ok.title) return about(fields.title, "Add a question title.");
     if (existingTitles.indexOf(oneLine(fields.title).toLowerCase()) !== -1) {
       return about(fields.title, "A question with this exact title is already on the site.");
+    }
+    if (!isShort() && nameIsTaken()) {
+      return about(fields.title, "A question on the site already has this file name. Change a few words of the title.");
     }
     var tags = isShort() ? [] : tagList();
     if (tags.length > 8) return about(fields.tags, "Use at most 8 tags.");

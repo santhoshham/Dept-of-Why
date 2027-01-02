@@ -2,7 +2,7 @@
 title = "Why do databases split data into many tables, only to join it back together?"
 difficulty = "easy"
 important = true
-tags = ["sql", "data-modeling", "normalization", "fundamentals", "normalisation", "normalization"]
+tags = ["sql", "data-modeling", "normalization", "fundamentals", "normalisation"]
 author = "santhosh"
 
 [[points]]

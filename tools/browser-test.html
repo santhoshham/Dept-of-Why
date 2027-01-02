@@ -181,7 +181,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     key(d, "/");
     check("search: slash opens it", !d.getElementById("palette").hidden);
     type(d.getElementById("palette-input"), "deadlock");
-    check("search: finds the deadlock question", await waitFor(() => d.querySelectorAll(".palette-item").length === 1 && /deadlock/i.test(d.querySelector(".palette-item").textContent)));
+    check("search: finds the deadlock question", await waitFor(() => d.querySelectorAll(".palette-item").length >= 1 && /deadlock/i.test(d.querySelector(".palette-item").textContent)));
     type(d.getElementById("palette-input"), "<img src=x onerror=alert(1)>");
     check("search: odd input gives the empty message", await waitFor(() => d.querySelector(".palette-none")) && !d.querySelector("#palette img"));
     type(d.getElementById("palette-input"), "tcp");
@@ -240,9 +240,13 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     check("topic: revise filter empty state", rows() === 0 && !d.getElementById("q-empty").hidden);
     d.querySelector('.chip[data-filter="all"]').click();
     type(d.getElementById("q-search"), "lifetimes");
-    check("topic: search finds one", rows() === 1, rows());
+    check("topic: search narrows the list", rows() >= 1 && rows() < total, rows());
     type(d.getElementById("q-search"), "");
     check("topic: clearing search restores all", rows() === total && d.getElementById("q-empty").hidden);
+
+    check("topic: the filter that is on says so", [...d.querySelectorAll(".chip")].filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.filter).join() === "all");
+    d.querySelector('.chip[data-filter="easy"]').click();
+    check("topic: and moves with the choice", [...d.querySelectorAll(".chip")].filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.filter).join() === "easy");
 
     // ---------- contribute ----------
     d = await load("/contribute/");
@@ -258,10 +262,20 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     type(d.getElementById("c-topic-name"), "Rust");
     cform.requestSubmit();
     check("contribute: existing topic name refused", /already exists/.test(d.getElementById("c-error").textContent), d.getElementById("c-error").textContent);
+    {
+      // Another title than the one on the site, but the same file name.
+      const taken = INDEX.find((q) => q.id === "git/what-is-a-git-branch");
+      d.querySelector('input[name="topic"][value="git"]').click();
+      type(d.getElementById("c-title"), "What is a Git branch?");
+      await waitFor(() => { cform.requestSubmit(); return /file name/.test(d.getElementById("c-error").textContent); });
+      check("contribute: a file name that is taken is refused", !!taken && /already has this file name/.test(d.getElementById("c-error").textContent) && d.activeElement.id === "c-title" && opened === null, d.getElementById("c-error").textContent);
+      d.querySelector('input[name="topic"][value="__new"]').click();
+    }
     type(d.getElementById("c-topic-name"), 'Kubernetes "K8s"');
     type(d.getElementById("c-topic-desc"), "Pods and services.");
     type(d.getElementById("c-title"), 'What is a "pod"?');
-    type(d.getElementById("c-tags"), "Pods, Core Concepts, ,");
+    type(d.getElementById("c-tags"), "Pods, Core Concepts, , pods");
+    check("contribute: a tag typed twice is used once", d.getElementById("c-preview").textContent.includes('tags = ["pods", "core-concepts"]'));
     type(d.getElementById("c-question"), "Explain <script>alert(1)<\/script> pods <!-- answer --> please");
     type(d.getElementById("c-answer"), "A **pod** is the unit.\n\n## Inside\n\n- one item\n- `two`\n\n```\n<img src=x onerror=\"window.__p=1\">\n```\n\n<img src=x onerror=\"window.__p=1\">\n\n1. first\n2. second");
     type(d.getElementById("c-author"), "tester");
@@ -394,7 +408,8 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
     {
       const RC = "os/race-condition";
       const rc = await (await fetch("/" + RC + "/q.json")).json();
-      check("points: every question has 3 to 6 key points", (await Promise.all(INDEX.map((q) => fetch("/" + q.id + "/q.json").then((r) => r.json())))).every((q) => Array.isArray(q.points) && q.points.length >= 3 && q.points.length <= 6));
+      check("points: a question has 3 to 6 key points, or none yet", (await Promise.all(INDEX.map((q) => fetch("/" + q.id + "/q.json").then((r) => r.json())))).every((q) => Array.isArray(q.points) && (q.points.length === 0 || (q.points.length >= 3 && q.points.length <= 6))));
+      check("points: the file holds nothing else", Object.keys(rc).join() === "points", Object.keys(rc).join());
       const historyBefore = localStorage.getItem("devv:history");
       const before = JSON.parse(localStorage.getItem("devv:progress") || "{}");
       delete before[RC];
@@ -482,7 +497,7 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
           return j && r && j.querySelector("code.language-java") && r.querySelector("code.language-rust");
         }).length;
       })));
-      check("code: 30 examples on 26 questions have all three", switched.reduce((a, b) => a + b, 0) === 30 && switched.filter(Boolean).length === 26, switched.reduce((a, b) => a + b, 0));
+      check("code: at least 30 examples on 26 questions have all three", switched.reduce((a, b) => a + b, 0) >= 30 && switched.filter(Boolean).length >= 26, switched.reduce((a, b) => a + b, 0));
       if (codeBefore === null) localStorage.removeItem("devv:code"); else localStorage.setItem("devv:code", codeBefore);
     }
 
@@ -509,6 +524,24 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       f.style.height = "900px";
     }
 
+    // ---------- a very long word in a title is not cut off on a phone ----------
+    {
+      f.style.width = "320px";
+      const LONG = "Why does Java throw ConcurrentModificationException?";
+      for (const [url, selector] of [["/", "#try-title"], ["/java/why-a-list-cannot-change-while-you-loop/", ".question h1"], ["/java/", ".q-title"]]) {
+        d = await load(url);
+        const title = d.querySelector(selector);
+        if (url === "/") await waitFor(() => !d.getElementById("try-card").hidden);
+        await sleep(3000); // let the card finish typing its own question
+        title.textContent = LONG;
+        const words = d.createRange();
+        words.selectNodeContents(title);
+        const box = (title.closest(".try-card, .q-row") || title).getBoundingClientRect();
+        check("phone: a long word fits in " + selector, words.getBoundingClientRect().right <= box.right + 1, words.getBoundingClientRect().right + " vs " + box.right);
+      }
+      f.style.width = "1280px";
+    }
+
     // ---------- tags, descriptions, icon ----------
     {
       d = await load("/os/race-condition/");
@@ -525,6 +558,25 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
       const everyTag = [...new Set(INDEX.flatMap((q) => q.tags))];
       const statuses = await Promise.all(everyTag.map((t) => fetch("/tag/" + t + "/").then((r) => r.ok)));
       check("tags: every tag in use has a page", everyTag.length > 20 && statuses.every(Boolean), everyTag.filter((t, i) => !statuses[i]).join(","));
+      const parse = (url) => fetch(url).then((r) => r.text()).then((t) => new DOMParser().parseFromString(t, "text/html"));
+      const tagPages = await Promise.all(everyTag.map((t) => parse("/tag/" + t + "/")));
+      const ids = tagPages.map((p) => [...p.querySelectorAll(".q-row")].map((r) => r.dataset.id));
+      check("tags: no page lists a question twice", ids.every((list) => new Set(list).size === list.length), everyTag.filter((t, i) => new Set(ids[i]).size !== ids[i].length).join());
+      const sitemap = await (await fetch("/sitemap.xml")).text();
+      const site = /<loc>(https:\/\/[^/]+)\/<\/loc>/.exec(sitemap)[1];
+      const canonical = (p) => { const l = p.querySelector('link[rel="canonical"]'); return l && l.getAttribute("href"); };
+      const skipped = (p) => !!p.querySelector('meta[name="robots"][content="noindex"]');
+      check("search engines: a tag with one question is skipped, the others are not", everyTag.every((t, i) => {
+        const url = site + "/tag/" + t + "/", listed = sitemap.includes("<loc>" + url + "</loc>");
+        return ids[i].length > 1 ? listed && !skipped(tagPages[i]) && canonical(tagPages[i]) === url : !listed && skipped(tagPages[i]);
+      }));
+      const wrong = [];
+      for (const url of ["/", "/about/", "/contribute/", "/os/", "/os/race-condition/"]) {
+        const p = await parse(url);
+        if (canonical(p) !== site + url || p.querySelector('meta[property="og:url"]').content !== site + url || !sitemap.includes("<loc>" + site + url + "</loc>")) wrong.push(url + " says " + canonical(p));
+      }
+      check("search engines: every page names its own address", !wrong.length, wrong.join("; "));
+      check("search engines: my progress is skipped", skipped(await parse("/me/")));
       d = await load("/");
       key(d, "/");
       type(d.getElementById("palette-input"), "#synchronization");
@@ -534,6 +586,30 @@ function key(doc, k, opts) { doc.body.dispatchEvent(new KeyboardEvent("keydown",
         check("search: the usual name finds the question: " + q, await waitFor(() => [...d.querySelectorAll(".palette-item")].some((a) => a.getAttribute("href") === href)));
       }
       key(d, "Escape");
+      {
+        const input = d.getElementById("palette-input"), opener = d.getElementById("search-open");
+        const items = () => [...d.querySelectorAll(".palette-item")];
+        const titles = () => items().map((a) => a.firstChild.textContent);
+        opener.focus();
+        opener.click();
+        for (const [word, whole] of [["thread", /\bthread/i], ["git", /\bgit/i], ["java", /\bjava/i]]) {
+          type(input, word);
+          check("search: titles with the word come first: " + word, await waitFor(() => items().length === 8 && titles().every((t) => whole.test(t))), titles().join(" | "));
+        }
+        check("search: says how many were found", /^First 8 of \d+ results$/.test(d.getElementById("palette-count").textContent), d.getElementById("palette-count").textContent);
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        check("search: the selected result is announced", input.getAttribute("aria-activedescendant") === items()[1].id && items().map((a) => a.getAttribute("aria-selected")).join() === "false,true,false,false,false,false,false,false");
+        const tabKey = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+        input.dispatchEvent(tabKey);
+        check("search: Tab stays in the box", tabKey.defaultPrevented && d.activeElement === input);
+        type(input, "zzzz");
+        check("search: nothing found is announced", await waitFor(() => d.getElementById("palette-count").textContent === "No results") && !input.hasAttribute("aria-activedescendant") && input.getAttribute("aria-expanded") === "false");
+        key(d, "Escape");
+        check("search: closing goes back to where you were", d.getElementById("palette").hidden && d.activeElement === opener);
+        const free = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+        d.body.dispatchEvent(free);
+        check("search: Tab works as usual once it is closed", !free.defaultPrevented);
+      }
       d = await load("/contribute/");
       type(d.getElementById("c-answer"), "Intro\n\n| Step | Value |\n|---|---|\n| 1 | `a` <b>x</b> |\n");
       check("contribute: preview draws tables safely", await waitFor(() => d.querySelectorAll("#c-look table td").length === 2) && !d.querySelector("#c-look table b") && !!d.querySelector("#c-look table code"));

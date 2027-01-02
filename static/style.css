@@ -64,6 +64,9 @@ a:hover { text-decoration: underline; }
 
 h1, h2, h3 { font-family: var(--font-head); line-height: 1.15; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 
+/* A very long word in a title, such as ConcurrentModificationException, breaks instead of being cut off. */
+.try-title, .question h1, .q-title, .pager-link, .palette-item, .topic-asks { overflow-wrap: anywhere; }
+
 .wrap { width: min(var(--page), 100% - 40px); margin-inline: auto; }
 
 main > section, main > article { margin-bottom: 72px; }

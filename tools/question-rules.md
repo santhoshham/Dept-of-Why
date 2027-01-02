@@ -39,7 +39,7 @@ One specific sentence each, 20 to 300 characters, on one line. Shown to readers,
 +++
 title = "...?"
 difficulty = "easy"      # easy, medium, hard
-important = false        # true only when it is truly central
+important = false        # true only when it is truly central: about five per topic
 tags = ["lowercase-hyphenated"]   # 1 to 4; reuse existing tags where they fit
 author = "santhosh"
 

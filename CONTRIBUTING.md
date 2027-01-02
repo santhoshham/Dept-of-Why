@@ -146,7 +146,7 @@ If you leave key points out, a maintainer can add them later.
 - **No raw HTML**: it is shown as plain text.
 - **No pictures from other sites.** A picture has to live in this project, so use a text diagram where you can.
 - Tags use lowercase letters, digits and hyphens only, such as `hash-map`. Each tag gets its own page, so reuse existing tags where they fit.
-- Limits the check enforces: title up to 160 characters, at most 8 tags, file up to 200 KB.
+- Limits the check enforces: title up to 160 characters, at most 8 tags and each only once, file up to 200 KB.
 
 ## Checking locally (optional)
 

@@ -280,6 +280,7 @@
         activeFilter = chip.dataset.filter;
         chips.forEach(function (other) {
           other.classList.toggle("is-active", other === chip);
+          other.setAttribute("aria-pressed", other === chip ? "true" : "false");
         });
         applyFilters();
       });
@@ -292,7 +293,10 @@
   var indexPromise = null;
   function loadIndex() {
     if (!indexPromise) {
-      indexPromise = store.loadQuestions();
+      indexPromise = store.loadQuestions().then(function (list) {
+        if (!list.length) indexPromise = null; // the download failed: try again next time
+        return list;
+      });
     }
     return indexPromise;
   }
@@ -666,6 +670,26 @@
   var paletteResults = document.getElementById("palette-results");
   var paletteItems = [];
   var activeItem = 0;
+  var paletteCount = document.getElementById("palette-count");
+  var focusBefore = null; // where the reader was before the search box opened
+
+  // Only letters and digits, with a space before each word.
+  function asWords(text) {
+    return " " + text.toLowerCase().replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  // Best matches first. 0: every word typed starts a word of the title.
+  // 1: the same with the topic, tags and address. 2: found inside other words.
+  function rankOf(q, words) {
+    function startsIn(text) {
+      var prepared = asWords(text);
+      return words.every(function (word) {
+        return prepared.indexOf(asWords(word)) !== -1;
+      });
+    }
+    if (startsIn(q.title)) return 0;
+    return startsIn([q.title, q.topic, (q.tags || []).join(" "), q.id].join(" ")) ? 1 : 2;
+  }
 
   function renderPalette(list) {
     var words = paletteInput.value.toLowerCase().replace(/['’]/g, "").replace(/#/g, " ").split(/\s+/).filter(Boolean);
@@ -678,12 +702,25 @@
           return text.indexOf(word) !== -1;
         });
       })
-      .slice(0, 8);
+      .map(function (q) {
+        return { q: q, rank: rankOf(q, words) };
+      })
+      .sort(function (a, b) {
+        return a.rank - b.rank; // equal ones keep the order of the site
+      })
+      .map(function (found) {
+        return found.q;
+      });
+    var total = matches.length;
+    matches = matches.slice(0, 8);
 
+    paletteCount.textContent = !total ? "No results" : total > matches.length ? "First " + matches.length + " of " + total + " results" : total + (total === 1 ? " result" : " results");
+    paletteInput.setAttribute("aria-expanded", total ? "true" : "false");
     paletteResults.textContent = "";
     paletteItems = [];
     activeItem = 0;
     if (!matches.length) {
+      paletteInput.removeAttribute("aria-activedescendant");
       var none = document.createElement("p");
       none.className = "palette-none";
       none.textContent = "I looked everywhere. Mostly under the sofa. No question matches that.";
@@ -694,6 +731,9 @@
       var link = document.createElement("a");
       link.className = "palette-item" + (position === 0 ? " is-active" : "");
       link.href = "/" + q.id + "/";
+      link.id = "palette-item-" + position;
+      link.tabIndex = -1; // the arrow keys move through the results
+      link.setAttribute("role", "option");
       var title = document.createElement("span");
       title.textContent = q.title;
       var topic = document.createElement("span");
@@ -704,6 +744,15 @@
       paletteResults.appendChild(link);
       paletteItems.push(link);
     });
+    announceActive();
+  }
+
+  // Focus stays in the box, so screen readers are told which result is selected.
+  function announceActive() {
+    paletteItems.forEach(function (item, position) {
+      item.setAttribute("aria-selected", position === activeItem ? "true" : "false");
+    });
+    paletteInput.setAttribute("aria-activedescendant", paletteItems[activeItem].id);
   }
 
   function moveActive(step) {
@@ -712,10 +761,12 @@
     activeItem = (activeItem + step + paletteItems.length) % paletteItems.length;
     paletteItems[activeItem].classList.add("is-active");
     paletteItems[activeItem].scrollIntoView({ block: "nearest" });
+    announceActive();
   }
 
   function openPalette() {
     if (!palette) return;
+    if (palette.hidden) focusBefore = document.activeElement;
     palette.hidden = false;
     paletteInput.value = "";
     paletteInput.focus();
@@ -723,7 +774,9 @@
   }
 
   function closePalette() {
-    if (palette) palette.hidden = true;
+    if (!palette || palette.hidden) return;
+    palette.hidden = true;
+    if (focusBefore) focusBefore.focus({ preventScroll: true });
   }
 
   if (palette) {
@@ -765,6 +818,11 @@
     }
     if (event.key === "Escape") {
       closePalette();
+      return;
+    }
+    if (event.key === "Tab" && palette && !palette.hidden) {
+      event.preventDefault(); // the page behind the search box is out of reach until it closes
+      paletteInput.focus();
       return;
     }
     if (typing || event.metaKey || event.ctrlKey || event.altKey || !article) return;
