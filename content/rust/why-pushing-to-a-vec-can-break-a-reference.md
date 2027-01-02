@@ -1,7 +1,7 @@
 +++
 title = "Why won't Rust let you push to a Vec while you hold a reference to one of its elements?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["borrowing", "memory", "arrays", "ownership"]
 author = "santhosh"
 

@@ -1,7 +1,7 @@
 +++
 title = "An AI assistant wrote this code and its example passes. Why is that not enough to merge it?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["code-review", "testing", "security", "llm"]
 author = "santhosh"
 

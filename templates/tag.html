@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}#{{ tag }} questions · {{ site.title }}{% endblock %}
 {% block description %}Every question tagged {{ tag }}, each with a detailed answer.{% endblock %}
+{% block head %}{% if questions.len() > 1 %}{% include "address.html" %}{% else %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
 {% block content %}
 <section class="topic-head">
   <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>

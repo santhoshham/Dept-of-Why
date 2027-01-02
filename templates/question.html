@@ -3,6 +3,7 @@
 {% block description %}{{ q.summary }}{% endblock %}
 {% block share_title %}{{ q.title }}{% endblock %}
 {% block share_description %}{{ q.summary }}{% endblock %}
+{% block head %}{% let path = q.id.as_str() %}{% include "address.html" %}{% endblock %}
 {% block content %}
 <article class="wrap question" data-question-id="{{ q.id }}">
   <a class="crumb" href="/{{ topic.slug }}/">← {{ topic.name }}</a>

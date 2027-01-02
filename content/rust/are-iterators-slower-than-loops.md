@@ -1,7 +1,7 @@
 +++
 title = "Why are Rust's iterator chains as fast as a hand-written loop?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["iterators", "performance", "compilers"]
 author = "santhosh"
 

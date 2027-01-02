@@ -1,7 +1,7 @@
 +++
 title = "How can a full cache find its least recently used item without searching for it?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["lru-cache", "hash-map", "linked-list", "caching"]
 author = "santhosh"
 

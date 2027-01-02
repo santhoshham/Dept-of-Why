@@ -1,7 +1,7 @@
 +++
 title = "You added an index, but the query is still slow. Why does the database ignore it?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["indexing", "query-planner", "performance"]
 author = "santhosh"
 

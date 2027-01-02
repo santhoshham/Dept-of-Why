@@ -64,9 +64,22 @@ jobs:
           git commit -m "Add question: $FILE" -m "Co-authored-by: $SENDER <$SENDER_ID+$SENDER@users.noreply.github.com>"
           gh auth setup-git
           git push --force origin "$branch"
+          # What the maintainer may want to add, such as key points. Indented by
+          # four spaces, so GitHub shows it as plain text and nothing in it is a link.
+          text="$RUNNER_TEMP/text.md"
+          echo "Sent by @$SENDER in #$NUMBER. The file was checked and the site builds with it. Closes #$NUMBER" >"$text"
+          node tools/points-check.js . "${FILE#content/}" >"$RUNNER_TEMP/points.txt" 2>&1 || true
+          if grep -q '^     ' "$RUNNER_TEMP/points.txt"; then
+            {
+              echo
+              echo "Worth a look before merging:"
+              echo
+              grep '^     ' "$RUNNER_TEMP/points.txt" | head -c 2000
+            } >>"$text"
+          fi
           if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
             gh pr create --base main --head "$branch" --title "Add question: $FILE" \
-              --body "Sent by @$SENDER in #$NUMBER. The file was checked and the site builds with it. Closes #$NUMBER"
+              --body-file "$text"
           fi
       - name: Say what went wrong
         if: failure()

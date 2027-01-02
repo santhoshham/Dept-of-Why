@@ -1,7 +1,7 @@
 +++
 title = "If a semaphore with one permit lets one thread in at a time, why do we also need a mutex?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["concurrency", "locks", "synchronization"]
 author = "santhosh"
 

@@ -1,7 +1,7 @@
 +++
 title = "You added a file to .gitignore. Why does Git still show it as changed?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["git", "gitignore", "staging-area"]
 author = "santhosh"
 

@@ -1,7 +1,7 @@
 +++
 title = "Why does Rust refuse to compile a match that forgets one case?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["enums", "types", "pattern-matching"]
 author = "santhosh"
 

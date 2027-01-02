@@ -1,7 +1,7 @@
 +++
 title = "Why does Rust have three closure traits: Fn, FnMut and FnOnce?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["closures", "ownership", "traits"]
 author = "santhosh"
 

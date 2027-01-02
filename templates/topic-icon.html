@@ -1,0 +1,11 @@
+<svg class="topic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if t.slug == "rust" %}<path pathLength="1" d="M12 4l7 4v8l-7 4-7-4V8z"/><path pathLength="1" d="M12 12l7-4M12 12v8M12 12L5 8"/>
+{% else if t.slug == "java" %}<path pathLength="1" d="M6 10h10v5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path pathLength="1" d="M16 11h1.5a2.2 2.2 0 0 1 0 4.4H16"/><path pathLength="1" d="M9 7c0-1.5 1.2-1.5 1.2-3M13 7c0-1.5 1.2-1.5 1.2-3"/>
+{% else if t.slug == "dsa" %}<circle pathLength="1" cx="12" cy="5" r="2"/><circle pathLength="1" cx="6.5" cy="12" r="2"/><circle pathLength="1" cx="17.5" cy="12" r="2"/><circle pathLength="1" cx="10" cy="19" r="2"/><path pathLength="1" d="M10.7 6.5L7.8 10.5M13.3 6.5l2.9 4M7.3 13.9L9.3 17.2"/>
+{% else if t.slug == "os" %}<rect pathLength="1" x="7" y="7" width="10" height="10" rx="1.5"/><path pathLength="1" d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/>
+{% else if t.slug == "networks" %}<circle pathLength="1" cx="12" cy="12" r="8"/><path pathLength="1" d="M4 12h16M12 4c5 4.5 5 11.5 0 16M12 4c-5 4.5-5 11.5 0 16"/>
+{% else if t.slug == "databases" %}<ellipse pathLength="1" cx="12" cy="6" rx="7" ry="2.6"/><path pathLength="1" d="M5 6v12c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6V6"/><path pathLength="1" d="M5 12c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6"/>
+{% else if t.slug == "system-design" %}<rect pathLength="1" x="9" y="4" width="6" height="4.5" rx="1"/><rect pathLength="1" x="3.5" y="15.5" width="6" height="4.5" rx="1"/><rect pathLength="1" x="14.5" y="15.5" width="6" height="4.5" rx="1"/><path pathLength="1" d="M12 8.5V12M6.5 15.5V12h11v3.5"/>
+{% else if t.slug == "ai" %}<path pathLength="1" d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path pathLength="1" d="M18.5 15.5v5M16 18h5"/>
+{% else if t.slug == "basics" %}<rect pathLength="1" x="4" y="5" width="16" height="14" rx="2"/><path pathLength="1" d="M8.5 9.5v5M12 9.5h3v5h-3z"/>
+{% else if t.slug == "git" %}<circle pathLength="1" cx="7" cy="5.5" r="2"/><circle pathLength="1" cx="7" cy="18.5" r="2"/><circle pathLength="1" cx="17" cy="9" r="2"/><path pathLength="1" d="M7 7.5v9M17 11c0 3.5-4.5 3-8.6 6"/>
+{% else %}<circle pathLength="1" cx="12" cy="12" r="8"/><path pathLength="1" d="M12 8v4l3 2"/>{% endif %}</svg>

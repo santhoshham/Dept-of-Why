@@ -1,7 +1,7 @@
 +++
 title = "Why use a thread pool instead of starting a new thread for each task?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["concurrency", "threads", "thread-pool", "performance"]
 author = "santhosh"
 

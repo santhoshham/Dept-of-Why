@@ -1,7 +1,7 @@
 +++
 title = "Why does Java have both int and Integer, and what does switching between them cost?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["types", "memory", "performance", "boxing"]
 author = "santhosh"
 

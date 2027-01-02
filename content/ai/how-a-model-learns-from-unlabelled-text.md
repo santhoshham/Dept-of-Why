@@ -1,7 +1,7 @@
 +++
 title = "Nobody labelled the internet, so how does a language model learn from it?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["training", "llm", "fundamentals"]
 author = "santhosh"
 

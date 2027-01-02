@@ -1,7 +1,7 @@
 +++
 title = "Why do time zones break programs, and when is saving everything in UTC not enough?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["time-zones", "utc", "dates", "fundamentals"]
 author = "santhosh"
 

@@ -1,7 +1,7 @@
 +++
 title = "Why can a chatbot write a good essay but fail to count letters or multiply, until it writes out the steps?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["llm", "tokens", "reasoning", "tool-calling"]
 author = "santhosh"
 

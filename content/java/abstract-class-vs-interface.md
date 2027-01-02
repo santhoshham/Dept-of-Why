@@ -1,7 +1,7 @@
 +++
 title = "Interfaces can have code now, so why does Java still need abstract classes?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["oop", "inheritance", "interfaces"]
 author = "santhosh"
 

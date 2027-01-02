@@ -1,6 +1,7 @@
 +++
 title = "Why does a program never see real memory addresses, and what is a page fault?"
 difficulty = "medium"
+important = true
 tags = ["memory", "paging"]
 author = "santhosh"
 

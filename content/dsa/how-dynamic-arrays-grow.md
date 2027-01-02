@@ -1,7 +1,7 @@
 +++
 title = "An array has a fixed size, so how can ArrayList, Vec or a Python list keep growing?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["arrays", "memory", "complexity"]
 author = "santhosh"
 

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}About · {{ site.title }}{% endblock %}
+{% block head %}{% let path = "about" %}{% include "address.html" %}{% endblock %}
 {% block content %}
 <section class="topic-head">
   <canvas class="hero-dots" id="hero-dots" aria-hidden="true"></canvas>

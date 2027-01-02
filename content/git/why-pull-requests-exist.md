@@ -1,7 +1,7 @@
 +++
 title = "Git can already merge branches, so why do teams use pull requests?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["git", "pull-request", "code-review", "merging"]
 author = "santhosh"
 

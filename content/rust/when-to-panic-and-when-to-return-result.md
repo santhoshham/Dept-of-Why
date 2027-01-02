@@ -1,7 +1,7 @@
 +++
 title = "Why does Rust have two ways to fail, panic and Result, and when do you use each?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["error-handling", "enums"]
 author = "santhosh"
 

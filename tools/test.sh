@@ -3,7 +3,7 @@
 # Needs Rust, Node and Google Chrome or Edge.
 # Set CHROME to its path if it is not found.
 cd "$(dirname "$0")/.." || exit 1
-for GUESS in "$CHROME" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+for GUESS in "$CHROME" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /usr/bin/google-chrome \
   "/c/Program Files/Google/Chrome/Application/chrome.exe" "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; do
   [ -x "$GUESS" ] && { CHROME="$GUESS"; break; }
 done
@@ -36,6 +36,7 @@ wait $POINTS || BAD=1
 wait $NODE || BAD=1
 wait $B1
 grep -E "test result|error" "$T/unit"
+grep -A 3 '^FAIL' "$T/points"
 tail -1 "$T/points"
 grep -E "^(ℹ|#) (pass|fail)|^(✖|not ok)" "$T/node"
 for NAME in plain-page; do
