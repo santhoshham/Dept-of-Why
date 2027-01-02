@@ -1,7 +1,7 @@
 +++
 title = "How does Rust's HashMap find an entry while touching memory as little as possible?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["collections", "hashing"]
 author = "santhosh"
 

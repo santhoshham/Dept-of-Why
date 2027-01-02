@@ -1,7 +1,7 @@
 +++
 title = "Why do array indexes start at 0 and not 1?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["arrays", "memory", "fundamentals"]
 author = "santhosh"
 

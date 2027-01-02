@@ -1,7 +1,7 @@
 +++
 title = "How do you test an AI feature that gives a different answer every time?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["evaluation", "testing", "llm", "reliability"]
 author = "santhosh"
 

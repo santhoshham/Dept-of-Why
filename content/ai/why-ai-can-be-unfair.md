@@ -1,7 +1,7 @@
 +++
 title = "Nobody told the AI to be unfair, and it never saw the applicants' gender. So why can it still be biased?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["bias", "fairness", "training", "evaluation"]
 author = "santhosh"
 

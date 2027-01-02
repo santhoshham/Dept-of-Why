@@ -1,7 +1,7 @@
 +++
 title = "Why can a computer check some answers in a moment but need centuries to find them?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["p-vs-np", "np-complete", "complexity", "fundamentals"]
 author = "santhosh"
 

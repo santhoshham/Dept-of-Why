@@ -1,7 +1,7 @@
 +++
 title = "Why does Java throw ConcurrentModificationException when only one thread is running?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["collections", "iterators", "arraylist", "concurrent-modification"]
 author = "santhosh"
 

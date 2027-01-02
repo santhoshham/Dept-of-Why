@@ -1,7 +1,7 @@
 +++
 title = "How can Dijkstra's algorithm be sure of the shortest path without trying every route?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["graphs", "shortest-path", "heap", "greedy"]
 author = "santhosh"
 

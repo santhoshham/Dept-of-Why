@@ -1,7 +1,7 @@
 +++
 title = "How does a chat app know your message arrived, and why is \"exactly once\" so hard?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["distributed-systems", "reliability", "system-design"]
 author = "santhosh"
 

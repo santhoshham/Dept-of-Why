@@ -1,7 +1,7 @@
 +++
 title = "How can the same four bytes be a word, a number and a colour?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["bytes", "hexadecimal", "endianness", "fundamentals"]
 author = "santhosh"
 

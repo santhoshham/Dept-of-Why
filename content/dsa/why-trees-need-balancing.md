@@ -1,7 +1,7 @@
 +++
 title = "Why do search trees need balancing?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["trees", "binary-search-tree", "complexity"]
 author = "santhosh"
 

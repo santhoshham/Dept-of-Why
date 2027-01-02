@@ -1,7 +1,7 @@
 +++
 title = "How do you limit each client's requests without blocking a normal short burst?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["system-design", "scalability", "distributed-systems", "rate-limiting"]
 author = "santhosh"
 

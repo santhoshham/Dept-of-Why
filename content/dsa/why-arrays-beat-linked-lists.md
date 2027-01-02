@@ -1,7 +1,7 @@
 +++
 title = "Visiting every element is O(n) for both, so why is an array much faster than a linked list?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["arrays", "linked-list", "memory", "cpu-cache"]
 author = "santhosh"
 

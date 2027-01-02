@@ -1,7 +1,7 @@
 +++
 title = "Why does the browser block a request that works fine in curl?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["http", "cors", "security", "browser"]
 author = "santhosh"
 

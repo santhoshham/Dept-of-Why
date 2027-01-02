@@ -1,7 +1,7 @@
 +++
 title = "How does the CPU notice a key press while it is busy running something else?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["interrupts", "kernel", "scheduling", "fundamentals"]
 author = "santhosh"
 

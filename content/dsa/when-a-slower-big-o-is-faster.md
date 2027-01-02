@@ -1,7 +1,7 @@
 +++
 title = "Can an O(n²) algorithm be faster than an O(n log n) one?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["complexity", "sorting", "fundamentals"]
 author = "santhosh"
 

@@ -1,7 +1,7 @@
 +++
 title = "Once a cache holds a second copy of your data, how do you keep that copy from being wrong?"
 difficulty = "medium"
-important = false
+important = true
 tags = ["caching", "performance", "consistency"]
 author = "santhosh"
 

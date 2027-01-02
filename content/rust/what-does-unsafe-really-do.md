@@ -1,7 +1,7 @@
 +++
 title = "If Rust is safe, why does it have an unsafe keyword?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["unsafe", "memory", "fundamentals"]
 author = "santhosh"
 

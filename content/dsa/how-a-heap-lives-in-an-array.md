@@ -1,7 +1,7 @@
 +++
 title = "How can a heap be a tree when it is stored in a plain array?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["heap", "arrays", "trees"]
 author = "santhosh"
 

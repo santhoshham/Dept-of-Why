@@ -1,7 +1,7 @@
 +++
 title = "How can a tool find a mistake in code that it never ran?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["types", "static-typing", "compilers", "fundamentals"]
 author = "santhosh"
 

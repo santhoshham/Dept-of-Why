@@ -1,7 +1,7 @@
 +++
 title = "One database is split over many machines. How do you decide which row goes where?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["sharding", "partitioning", "distributed-systems", "scalability"]
 author = "santhosh"
 

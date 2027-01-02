@@ -1,7 +1,7 @@
 +++
 title = "How can a group of servers agree on one leader when any of them may fail?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["consensus", "raft", "leader-election", "distributed-systems"]
 author = "santhosh"
 

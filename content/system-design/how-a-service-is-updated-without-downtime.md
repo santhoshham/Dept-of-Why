@@ -1,7 +1,7 @@
 +++
 title = "How can a busy service be updated in the middle of the day without anyone noticing?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["deployment", "zero-downtime", "rolling-update", "canary", "reliability"]
 author = "santhosh"
 

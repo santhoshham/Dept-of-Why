@@ -1,7 +1,7 @@
 +++
 title = "Why does a container start in under a second when a virtual machine has to boot?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["containers", "docker", "processes", "kernel"]
 author = "santhosh"
 

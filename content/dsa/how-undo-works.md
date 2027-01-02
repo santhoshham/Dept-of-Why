@@ -1,7 +1,7 @@
 +++
 title = "How do undo and redo work in an editor, and why does typing something new remove redo?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["stack", "fundamentals"]
 author = "santhosh"
 

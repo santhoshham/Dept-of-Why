@@ -1,7 +1,7 @@
 +++
 title = "Your teammate has just pushed. Why does Git still say your branch is up to date?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["git", "fetch", "pull", "remotes"]
 author = "santhosh"
 

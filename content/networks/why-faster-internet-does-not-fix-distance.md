@@ -1,7 +1,7 @@
 +++
 title = "Why does a faster internet plan not make a distant website feel closer?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["latency", "bandwidth", "performance", "internet"]
 author = "santhosh"
 

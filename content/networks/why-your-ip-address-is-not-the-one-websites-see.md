@@ -1,7 +1,7 @@
 +++
 title = "Why is your phone's IP address different from the one websites see?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["ip", "nat", "internet", "fundamentals"]
 author = "santhosh"
 

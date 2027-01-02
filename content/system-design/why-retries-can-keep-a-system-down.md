@@ -1,7 +1,7 @@
 +++
 title = "Why can retries keep a system down after the original fault is fixed?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["reliability", "availability", "distributed-systems", "system-design", "circuit-breaker"]
 author = "santhosh"
 

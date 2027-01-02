@@ -1,7 +1,7 @@
 +++
 title = "Rust has no finally block, so what closes your files when a function stops early?"
 difficulty = "medium"
-important = true
+important = false
 tags = ["ownership", "drop", "raii", "error-handling"]
 author = "santhosh"
 

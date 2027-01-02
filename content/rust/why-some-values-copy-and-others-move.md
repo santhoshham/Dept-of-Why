@@ -1,7 +1,7 @@
 +++
 title = "Why does Rust copy an i32 but move a String?"
 difficulty = "easy"
-important = true
+important = false
 tags = ["ownership", "memory", "traits"]
 author = "santhosh"
 

@@ -1,7 +1,7 @@
 +++
 title = "An order needs a payment and a reservation in two services. What if the second one fails?"
 difficulty = "hard"
-important = true
+important = false
 tags = ["saga", "outbox", "transactions", "microservices", "reliability"]
 author = "santhosh"
 
